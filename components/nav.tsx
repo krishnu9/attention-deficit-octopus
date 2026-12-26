@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { rememberUser } from "@/lib/capture-queue";
+import { TOUR_KEY } from "@/lib/tour";
 import { Spinner, btnGhost } from "@/components/ui";
 import { Octopus } from "@/components/octopus";
 import { Icon, type IconName } from "@/components/icons";
@@ -27,6 +28,8 @@ export function useSignOut() {
       await authClient.signOut();
       rememberUser(localStorage, null);
       localStorage.removeItem("inky.energy");
+      // The next person to sign in here may be new.
+      localStorage.removeItem(`inky.${TOUR_KEY}`);
       delete document.documentElement.dataset.energy;
       router.push("/login");
       router.refresh();

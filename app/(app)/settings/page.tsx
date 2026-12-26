@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { TOUR_KEY, TOUR_START } from "@/lib/tour";
 import { ConnectedApps } from "@/components/connected-apps";
 import { Hint } from "@/components/hint";
 import { InstallHint } from "@/components/install-hint";
@@ -17,6 +19,7 @@ import {
   label,
   sectionTitle,
 } from "@/components/ui";
+import { useStored } from "@/components/use-stored";
 
 type ApiKey = {
   id: string;
@@ -26,6 +29,8 @@ type ApiKey = {
 };
 
 export default function SettingsPage() {
+  const router = useRouter();
+  const [, setTour] = useStored(TOUR_KEY);
   const { data: session } = authClient.useSession();
   const { signingOut, signOut } = useSignOut();
   const [keys, setKeys] = useState<ApiKey[]>([]);
@@ -168,6 +173,22 @@ export default function SettingsPage() {
         >
           {signingOut ? "Signing out" : "Sign out"}
         </BusyButton>
+      </Card>
+
+      <Card>
+        <h2 className={sectionTitle}>Tour</h2>
+        <p className="mt-2 text-muted">
+          Five short steps through how Inky works. Skip any you like.
+        </p>
+        <button
+          className={`${btnGhost} mt-4`}
+          onClick={() => {
+            setTour(TOUR_START);
+            router.push("/today");
+          }}
+        >
+          Show me around
+        </button>
       </Card>
 
       <ConnectedApps />
