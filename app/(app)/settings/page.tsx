@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { ConnectedApps } from "@/components/connected-apps";
 import { Hint } from "@/components/hint";
 import { InstallHint } from "@/components/install-hint";
 import { useSignOut } from "@/components/nav";
@@ -168,6 +169,8 @@ export default function SettingsPage() {
           {signingOut ? "Signing out" : "Sign out"}
         </BusyButton>
       </Card>
+
+      <ConnectedApps />
 
       <Card>
         <p className={`${label} flex items-center`}>

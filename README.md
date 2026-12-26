@@ -72,6 +72,31 @@ The service worker is `public/sw.js`. It runs in production builds only.
 It caches page shells and build assets. It never caches API responses.
 Each deploy gets a new cache from `VERCEL_GIT_COMMIT_SHA`.
 
+## Claude and ChatGPT
+
+Inky is also an MCP server, so an AI app can work with your tasks directly.
+The address is `https://your-app.vercel.app/api/mcp`. Settings has a button that copies it.
+
+- **Claude:** In Settings, open Connectors and add a custom connector. Paste the address, then press **Connect**.
+- **ChatGPT:** On the web, turn on developer mode. In Plugins, add a custom MCP server. Paste the address and choose OAuth.
+- **Claude Code:** Run `claude mcp add --transport http inky <address>`, then `/mcp` to sign in.
+
+You sign in to Inky and choose if the app can make changes or only look.
+Disconnect an app in Settings. Its access stops at once.
+
+| Tool | What it does |
+|---|---|
+| `get_today`, `list_tasks`, `pick_task`, `get_week`, `list_projects` | Read |
+| `add_tasks`, `update_task`, `add_project` | Capture and change tasks |
+| `plan_day` | Set the highlight, micro-commitment, and energy, or add to the brain dump |
+| `start_focus`, `stop_focus` | Run the timer |
+| `save_week_review` | Save the weekly review |
+
+No tool deletes anything.
+An app identifies itself with a [Client ID Metadata Document](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization#client-id-metadata-documents). Open client registration is off.
+A client that sends a fixed header can use an agent key instead.
+Sign-in needs HTTPS or `localhost`, and `BETTER_AUTH_URL` must match the address you open.
+
 ## Agent API
 
 Create a key in **Settings**.

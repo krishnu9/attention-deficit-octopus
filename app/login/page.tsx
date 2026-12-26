@@ -16,7 +16,7 @@ export default function LoginPage() {
     event.preventDefault();
     setLoading(true);
     setError("");
-    const { error: signInError } = await authClient.signIn.email({
+    const { data, error: signInError } = await authClient.signIn.email({
       email,
       password,
     });
@@ -25,6 +25,8 @@ export default function LoginPage() {
       setError(signInError.message ?? "Login failed");
       return;
     }
+    // Signing in to connect an app: the auth client is already on its way there.
+    if (data?.redirect) return;
     router.push("/today");
     router.refresh();
   }

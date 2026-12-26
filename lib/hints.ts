@@ -29,6 +29,8 @@ export const hints = {
   settings: "Your account, agent keys, and calendar.",
   agentKeys:
     "Keys let agents read and write your tasks. Copy a key once, then revoke it anytime.",
+  connectedApps:
+    "Lets Claude or ChatGPT see your tasks and today's plan, and change them if you allow it. Disconnect anytime.",
   calendar:
     "Share your Google Calendar with the service account, then paste its ID here.",
 } as const;

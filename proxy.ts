@@ -6,7 +6,8 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/login") {
-    return session
+    // A signed request comes from an app that asks the person to sign in again.
+    return session && !request.nextUrl.searchParams.has("sig")
       ? NextResponse.redirect(new URL("/today", request.url))
       : NextResponse.next();
   }

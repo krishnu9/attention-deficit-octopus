@@ -23,7 +23,7 @@ import {
 } from "./db/schema";
 
 export type TaskRow = typeof tasks.$inferSelect;
-const DEFAULT_TIMEZONE = "Asia/Kolkata";
+export const DEFAULT_TIMEZONE = "Asia/Kolkata";
 
 type TaskStatus = TaskRow["status"];
 type TaskEnergy = TaskRow["energy"];
@@ -155,6 +155,16 @@ export async function ownsProject(userId: string, id: string) {
     .where(and(eq(projects.id, id), eq(projects.userId, userId)))
     .limit(1);
   return Boolean(row);
+}
+
+/** Reads a daily plan without creating one, so a look never counts as a tracked day. */
+export async function findDaily(userId: string, date: string) {
+  const [row] = await getDb()
+    .select()
+    .from(dailyPlans)
+    .where(and(eq(dailyPlans.userId, userId), eq(dailyPlans.date, date)))
+    .limit(1);
+  return row ?? null;
 }
 
 export async function getDaily(userId: string, date: string) {
