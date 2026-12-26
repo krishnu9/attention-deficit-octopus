@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/today",
     scope: "/",
     display: "standalone",
-    background_color: "#f6f7f9",
-    theme_color: "#f6f7f9",
+    background_color: "#e9f7f6",
+    theme_color: "#e9f7f6",
     shortcuts: [
       { name: "Capture", url: "/inbox" },
       { name: "Week", url: "/week" },

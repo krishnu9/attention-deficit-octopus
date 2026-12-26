@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Skeleton } from "@/components/ui";
+import { Octopus } from "@/components/octopus";
+import { Skeleton, pageTitle } from "@/components/ui";
 import { auth } from "@/lib/auth";
 import { WRITE_SCOPE } from "@/lib/mcp/config";
 import { clientHost } from "@/lib/mcp/connections";
@@ -42,11 +43,11 @@ async function Consent({ search }: { search: Search }) {
   if (!request || !clientId || !client) {
     return (
       <>
-        <h1 className="text-2xl font-semibold">This link has expired</h1>
-        <p className="mt-2 text-sm text-muted">
+        <h1 className={pageTitle}>This link has expired</h1>
+        <p className="mt-2 text-muted">
           Nothing was connected. Go back to the app and press Connect again.
         </p>
-        <Link href="/today" className="mt-6 text-sm underline">
+        <Link href="/today" className="mt-6 font-semibold text-accent underline underline-offset-4">
           Open Inky
         </Link>
       </>
@@ -70,6 +71,7 @@ async function Consent({ search }: { search: Search }) {
 export default function ConsentPage({ searchParams }: { searchParams: Search }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-10">
+      <Octopus className="mb-5 h-20 w-20 shrink-0" />
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <Consent search={searchParams} />
       </Suspense>

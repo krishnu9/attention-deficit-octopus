@@ -30,22 +30,22 @@ export function Hint({ k }: { k: HintKey }) {
       <button
         type="button"
         onClick={() => {
-          // Flip left when the 224px popover would cross the right edge.
+          // Flip left when the 256px popover would cross the right edge.
           const left = ref.current?.getBoundingClientRect().left ?? 0;
-          setFlip(left + 240 > window.innerWidth);
+          setFlip(left + 272 > window.innerWidth);
           setOpen((value) => !value);
         }}
         aria-label="What does this mean?"
         aria-expanded={open}
         title={hints[k]}
-        className="relative ml-1 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border text-xs leading-none text-muted transition-colors before:absolute before:-inset-2.5 before:content-[''] hover:border-fg/40 hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="relative ml-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full border border-field text-sm font-normal leading-none text-muted transition-colors before:absolute before:-inset-2.5 before:content-[''] hover:border-accent hover:text-fg"
       >
         ?
       </button>
       {open ? (
         <span
           role="tooltip"
-          className={`absolute top-8 z-20 w-56 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-card p-2 text-xs font-normal normal-case leading-snug tracking-normal text-muted shadow-lg ${flip ? "right-0" : "left-0"}`}
+          className={`absolute top-8 z-20 w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-field bg-card p-3 font-sans text-base font-normal leading-snug tracking-normal text-fg shadow-lg ${flip ? "right-0" : "left-0"}`}
         >
           {hints[k]}
         </span>

@@ -4,71 +4,49 @@ import { useState } from "react";
 import useSWR from "swr";
 import { fetcher, type Project, type Task } from "@/lib/client";
 import { SavedInput, toMinutes } from "@/components/saved-input";
-import { btnGhost, input, label } from "@/components/ui";
+import { btnGhost, btnQuiet, input, label } from "@/components/ui";
 
-const buckets = ["must", "should", "could"] as const;
-const energies = ["low", "med", "high"] as const;
+const buckets = [
+  ["must", "Must"],
+  ["should", "Should"],
+  ["could", "Could"],
+] as const;
+const energies = [
+  ["low", "Low"],
+  ["med", "Medium"],
+  ["high", "High"],
+] as const;
 
 export type SaveTask = (id: string, patch: Partial<Task>) => Promise<boolean>;
 
-type EditorProps = { task: Task; onSave: SaveTask };
-
-/** The quick decisions: importance, energy, first step, and size. */
-export function TaskFields({ task, onSave }: EditorProps) {
+/** A field with its label above it. */
+function Field({
+  name,
+  wide = false,
+  children,
+}: {
+  name: string;
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <select
-        value={task.bucket}
-        onChange={(event) =>
-          onSave(task.id, { bucket: event.target.value as Task["bucket"] })
-        }
-        className={input}
-        aria-label="Bucket"
-      >
-        {buckets.map((bucket) => (
-          <option key={bucket} value={bucket}>
-            {bucket}
-          </option>
-        ))}
-      </select>
-      <select
-        value={task.energy}
-        onChange={(event) =>
-          onSave(task.id, { energy: event.target.value as Task["energy"] })
-        }
-        className={input}
-        aria-label="Energy"
-      >
-        {energies.map((energy) => (
-          <option key={energy} value={energy}>
-            {energy} energy
-          </option>
-        ))}
-      </select>
-      <SavedInput
-        value={task.firstStep ?? ""}
-        onSave={(firstStep) => onSave(task.id, { firstStep })}
-        placeholder="First 2-min step"
-        aria-label="First step"
-      />
-      <SavedInput
-        type="number"
-        min={0}
-        value={String(task.estimateMin ?? "")}
-        onSave={(text) => onSave(task.id, { estimateMin: toMinutes(text) })}
-        placeholder="Estimate (min)"
-        aria-label="Estimate in minutes"
-      />
-    </div>
+    <label className={`block space-y-1 ${wide ? "sm:col-span-2" : ""}`}>
+      <span className={label}>{name}</span>
+      {children}
+    </label>
   );
 }
 
-/** Name, due date, project, and delete. */
-export function TaskDetails({
+/** Everything that can change about a task. Each field saves on its own. */
+export function TaskEditor({
   task,
   onSave,
   onDelete,
-}: EditorProps & { onDelete: (id: string) => void }) {
+}: {
+  task: Task;
+  onSave: SaveTask;
+  onDelete: (id: string) => void;
+}) {
   const { data: projects = [] } = useSWR<Project[]>(
     "/api/v1/projects",
     fetcher,
@@ -76,33 +54,82 @@ export function TaskDetails({
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <label className="sm:col-span-2">
-        <span className={label}>Name</span>
+    <div className="grid gap-x-3 gap-y-4 sm:grid-cols-2">
+      <Field name="Name" wide>
         <SavedInput
           required
           value={task.title}
           onSave={(title) => onSave(task.id, { title })}
-          className={`${input} mt-1`}
         />
-      </label>
-      <label>
-        <span className={label}>Due</span>
+      </Field>
+      <Field name="Tiny first step" wide>
+        <SavedInput
+          value={task.firstStep ?? ""}
+          onSave={(firstStep) => onSave(task.id, { firstStep })}
+          placeholder="Two minutes or less"
+        />
+      </Field>
+      <Field name="Importance">
+        <select
+          value={task.bucket}
+          onChange={(event) =>
+            onSave(task.id, { bucket: event.target.value as Task["bucket"] })
+          }
+          className={input}
+        >
+          {buckets.map(([value, name]) => (
+            <option key={value} value={value}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field name="Energy it takes">
+        <select
+          value={task.energy}
+          onChange={(event) =>
+            onSave(task.id, { energy: event.target.value as Task["energy"] })
+          }
+          className={input}
+        >
+          {energies.map(([value, name]) => (
+            <option key={value} value={value}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field name="Guess, in minutes">
+        <SavedInput
+          type="number"
+          min={0}
+          value={String(task.estimateMin ?? "")}
+          onSave={(text) => onSave(task.id, { estimateMin: toMinutes(text) })}
+        />
+      </Field>
+      <Field name="Spent, in minutes">
+        <SavedInput
+          type="number"
+          min={0}
+          value={String(task.actualMin ?? "")}
+          onSave={(text) => onSave(task.id, { actualMin: toMinutes(text) })}
+          placeholder="Focus time adds to this"
+        />
+      </Field>
+      <Field name="Due">
         <SavedInput
           type="date"
           value={task.due ?? ""}
           onSave={(due) => onSave(task.id, { due: due || null })}
-          className={`${input} mt-1`}
         />
-      </label>
-      <label>
-        <span className={label}>Project</span>
+      </Field>
+      <Field name="Project">
         <select
           value={task.projectId ?? ""}
           onChange={(event) =>
             onSave(task.id, { projectId: event.target.value || null })
           }
-          className={`${input} mt-1`}
+          className={input}
         >
           <option value="">No project</option>
           {projects.map((project) => (
@@ -111,11 +138,11 @@ export function TaskDetails({
             </option>
           ))}
         </select>
-      </label>
+      </Field>
       <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
         {confirming ? (
           <>
-            <span className="text-sm">Delete this task for good?</span>
+            <span>Delete this task for good?</span>
             <button
               type="button"
               className={`${btnGhost} text-danger`}
@@ -135,7 +162,7 @@ export function TaskDetails({
         ) : (
           <button
             type="button"
-            className="min-h-11 text-sm text-danger hover:underline focus-visible:outline-2 focus-visible:outline-accent sm:min-h-0"
+            className={`${btnQuiet} -ml-2.5 text-danger!`}
             onClick={() => setConfirming(true)}
           >
             Delete task

@@ -1,388 +1,495 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import useSWR from "swr";
 import {
   api,
+  dayPath,
   fetcher,
-  today,
   type DailyPlan,
+  type DayContext,
   type Task,
 } from "@/lib/client";
+import { countdown } from "@/lib/countdown";
+import { addDays } from "@/lib/time";
+import { BrainDump } from "@/components/brain-dump";
+import { CloseDay } from "@/components/close-day";
+import { FirstStep } from "@/components/first-step";
+import { Hint } from "@/components/hint";
+import { Octopus } from "@/components/octopus";
+import {
+  CarryOver,
+  EnergyQuestion,
+  PickOne,
+  stage,
+  stageTitle,
+} from "@/components/start-day";
+import { TinyHabit } from "@/components/tiny-habit";
 import {
   BusyButton,
-  Card,
+  ErrorText,
   LoadError,
   Skeleton,
-  Spinner,
   btn,
   btnGhost,
-  input,
+  btnQuiet,
+  choice,
   label,
+  pageTitle,
+  sectionTitle,
 } from "@/components/ui";
-import { Hint } from "@/components/hint";
-import { SprintCard } from "@/components/sprint-card";
 import { useBusy } from "@/components/use-busy";
-import { useSprint } from "@/components/use-sprint";
-import { LONG_SPRINT_MINUTES } from "@/lib/sprints";
+import { endSprint, startSprint, useSprint } from "@/components/use-sprint";
+import { useStored } from "@/components/use-stored";
+import { dateWords, useToday } from "@/components/use-today";
+
+const LENGTHS = [5, 15, 25];
 
 export default function TodayPage() {
-  const [date, setDate] = useState("");
+  const date = useToday();
   const {
     data: plan,
     mutate: mutatePlan,
-    isLoading,
     error: planError,
   } = useSWR<DailyPlan>(date ? `/api/v1/daily?date=${date}` : null, fetcher);
   const {
-    data: tasks = [],
+    data: tasks,
     mutate: mutateTasks,
     error: tasksError,
   } = useSWR<Task[]>("/api/v1/tasks", fetcher);
-  const sprint = useSprint();
+  const {
+    data: day,
+    mutate: mutateDay,
+    error: dayError,
+  } = useSWR<DayContext>(date ? dayPath(date) : null, fetcher);
 
-  const [overwhelm, setOverwhelm] = useState(false);
-  const [dateLabel, setDateLabel] = useState("");
+  const [oneThing, setOneThing] = useStored("one-thing");
+  // Each holds the date it was answered on, so it asks again the next day.
+  const [energySkipped, skipEnergy] = useStored("energy-skipped");
+  const [carrySkipped, skipCarry] = useStored("carry-skipped");
+  // A bonus task after the highlight, kept apart so the finished highlight stays.
+  const [extra, setExtra] = useStored("extra");
+  const [pickingExtra, setPickingExtra] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const sprint = useSprint();
   const { busy, error, run } = useBusy();
 
-  useEffect(() => {
-    // Next 16 rejects new Date() during prerender, so defer the clock until mount.
-    const syncDate = () => {
-      setDate(today());
-      setDateLabel(
-        new Date().toLocaleDateString(undefined, {
-          weekday: "long",
-          month: "long",
-          day: "numeric",
-        }),
-      );
-    };
-    syncDate();
-    // An installed app can stay open overnight. Move to the new day on return.
-    document.addEventListener("visibilitychange", syncDate);
-    return () => {
-      document.removeEventListener("visibilitychange", syncDate);
-    };
-  }, []);
+  if (!date) return <TodaySkeleton />;
+  if ((planError && !plan) || (tasksError && !tasks)) {
+    return (
+      <LoadError
+        message="Could not load today."
+        onRetry={() => {
+          mutatePlan();
+          mutateTasks();
+          mutateDay();
+        }}
+      />
+    );
+  }
+  // Without the day's context the start still works, so its error does not block.
+  if (!plan || !tasks || (!day && !dayError)) return <TodaySkeleton />;
 
   const open = tasks.filter(
     (task) => task.status === "inbox" || task.status === "active",
   );
-  const highlight = tasks.find((task) => task.id === plan?.highlightTaskId);
-  const highlightDone = highlight?.status === "done";
+  const highlight = tasks.find((task) => task.id === plan.highlightTaskId);
+  const [extraDate, extraId] = (extra ?? "").split(":");
+  const extraTask =
+    extraDate === date ? open.find((task) => task.id === extraId) : undefined;
+  const bare = oneThing === "on";
 
   async function savePlan(patch: Partial<DailyPlan>) {
-    if (!plan) return;
-    mutatePlan({ ...plan, ...patch }, false);
     try {
-      await api("/api/v1/daily", {
-        method: "POST",
-        body: JSON.stringify({ date, ...patch }),
-      });
-      mutatePlan();
+      await mutatePlan(
+        async () => {
+          await api("/api/v1/daily", {
+            method: "POST",
+            body: JSON.stringify({ date, ...patch }),
+          });
+          return fetcher<DailyPlan>(`/api/v1/daily?date=${date}`);
+        },
+        {
+          optimisticData: (current) => ({ ...(current ?? plan!), ...patch }),
+          rollbackOnError: true,
+          revalidate: false,
+        },
+      );
     } catch (caught) {
-      mutatePlan();
+      void mutatePlan();
       throw caught;
     }
   }
 
-  const dumpTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const microTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  function scheduleSave(
-    timer: typeof dumpTimer,
-    kind: "dump" | "micro",
-    patch: Partial<DailyPlan>,
-  ) {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => run(kind, () => savePlan(patch)), 600);
-  }
-
-  function flushSave(
-    timer: typeof dumpTimer,
-    kind: "dump" | "micro",
-    patch: Partial<DailyPlan>,
-  ) {
-    if (timer.current) clearTimeout(timer.current);
-    run(kind, () => savePlan(patch));
-  }
-
-  async function pickForMe() {
-    await run("pick", async () => {
-      const task = await api<Task | null>(
-        `/api/v1/pick${plan?.energy ? `?energy=${plan.energy}` : ""}`,
-      );
-      if (task) await savePlan({ highlightTaskId: task.id });
+  async function patchTask(id: string, patch: Partial<Task>) {
+    const saved = await api<Task>(`/api/v1/tasks/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
     });
+    await mutateTasks(
+      (list = []) => list.map((task) => (task.id === id ? saved : task)),
+      { revalidate: false },
+    );
+    void mutateDay();
   }
 
-  async function completeHighlight() {
-    if (!highlight) return;
-    await run("done", async () => {
-      // A long sprint may be a forgotten one, so leave it to ask for the real time.
-      const { active } = sprint;
-      if (
-        active?.taskId === highlight.id &&
-        Date.now() - new Date(active.startedAt).getTime() <
-          LONG_SPRINT_MINUTES * 60_000
-      ) {
-        await sprint.stop();
+  async function createTask(title: string) {
+    const task = await api<Task>("/api/v1/tasks", {
+      method: "POST",
+      body: JSON.stringify({ title, status: "active", createdBy: "human" }),
+    });
+    await mutateTasks((list = []) => [task, ...list], { revalidate: false });
+    return task.id;
+  }
+
+  async function choose(id: string) {
+    if (pickingExtra) {
+      setExtra(`${date}:${id}`);
+      setPickingExtra(false);
+    } else {
+      await savePlan({ highlightTaskId: id });
+    }
+  }
+
+  const picker = (
+    <PickOne
+      tasks={open}
+      energy={plan.energy}
+      busy={busy}
+      extra={pickingExtra}
+      onPick={(id) => run("pick", () => choose(id))}
+      onCreate={(title) =>
+        run("create", async () => choose(await createTask(title)))
       }
-      await api(`/api/v1/tasks/${highlight.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: "done" }),
-      });
-      // Keep the completed task visible so the picker cannot overwrite the day.
-      mutateTasks(
-        (list = []) =>
-          list.map((task) =>
-            task.id === highlight.id ? { ...task, status: "done" } : task,
-          ),
-        false,
-      );
-      mutateTasks();
-      mutatePlan();
-    });
-  }
+      onCancel={pickingExtra ? () => setPickingExtra(false) : undefined}
+    />
+  );
 
-  if (!date || (isLoading && !plan)) return <TodaySkeleton />;
-  if (!plan) {
-    return (
-      <LoadError
-        message={
-          planError ? "Could not load today's plan." : "Today's plan is empty."
+  const working = (task: Task, isExtra: boolean) => (
+    <WorkOn
+      key={task.id}
+      task={task}
+      eyebrow={isExtra ? "One more" : "Today's one thing"}
+      lowEnergy={plan.energy === "low"}
+      busy={busy}
+      onStart={(minutes) =>
+        run("start", () => startSprint("focus", minutes, task.id))
+      }
+      onStep={(firstStep) => run("step", () => patchTask(task.id, { firstStep }))}
+      onDone={() =>
+        run("done", async () => {
+          // A forgotten timer is left alone, so it can ask for the real time.
+          if (
+            sprint?.taskId === task.id &&
+            !countdown(sprint, Date.now()).forgotten
+          ) {
+            await endSprint(sprint.id);
+          }
+          await patchTask(task.id, { status: "done" });
+        })
+      }
+      onSwap={() =>
+        run("swap", async () => {
+          if (isExtra) setExtra(null);
+          else {
+            // Swapping out a carried-over task is an answer, so don't offer it again.
+            skipCarry(date);
+            await savePlan({ highlightTaskId: null });
+          }
+        })
+      }
+    />
+  );
+
+  const carryover = day?.carryover;
+  const highlightDone = highlight?.status === "done";
+  let main: React.ReactNode;
+  if (plan.closedAt) {
+    main = (
+      <Closed
+        date={date}
+        busy={busy === "reopen"}
+        tasks={tasks}
+        onReopen={() =>
+          run("reopen", async () => {
+            await api("/api/v1/daily", {
+              method: "POST",
+              body: JSON.stringify({ date, closed: false }),
+            });
+            await mutatePlan();
+          })
         }
-        onRetry={() => mutatePlan()}
       />
     );
+  } else if (pickingExtra) {
+    main = picker;
+  } else if (extraTask) {
+    main = working(extraTask, true);
+  } else if (highlight && highlightDone) {
+    main = (
+      <section className={stage}>
+        <Octopus mood="happy" className="h-20 w-20" />
+        <h2 className={`${stageTitle} mt-4`}>You did your one thing.</h2>
+        <p className="mt-2 text-lg">
+          {highlight.title}. Anything else today is extra.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <button className={btn} onClick={() => setClosing(true)}>
+            Close the day
+          </button>
+          <button className={btnGhost} onClick={() => setPickingExtra(true)}>
+            Do one more
+          </button>
+        </div>
+      </section>
+    );
+  } else if (!highlight && carryover && carrySkipped !== date) {
+    main = (
+      <CarryOver
+        carryover={carryover}
+        busy={busy}
+        onKeep={() =>
+          run("keep", () => savePlan({ highlightTaskId: carryover.task.id }))
+        }
+        onShrink={() =>
+          run("shrink", async () => {
+            // Clearing the old step brings up the choice of tiny ones.
+            await patchTask(carryover.task.id, { firstStep: null });
+            await savePlan({ highlightTaskId: carryover.task.id });
+          })
+        }
+        onLetGo={() =>
+          run("let-go", async () => {
+            await patchTask(carryover.task.id, { status: "someday" });
+            skipCarry(date);
+          })
+        }
+        onSkip={() => skipCarry(date)}
+      />
+    );
+  } else if (!plan.energy && energySkipped !== date) {
+    main = (
+      <EnergyQuestion
+        chosen={highlight}
+        busy={busy}
+        onPick={(energy) => run("energy", () => savePlan({ energy }))}
+        onSkip={() => skipEnergy(date)}
+      />
+    );
+  } else if (highlight) {
+    main = working(highlight, false);
+  } else {
+    main = picker;
   }
 
   return (
-    <div className="space-y-4">
-      <header className="flex items-end justify-between gap-3">
-        <div>
-          <p className="text-xs uppercase tracking-wide text-muted sm:hidden">
-            {dateLabel}
-          </p>
-          <h1 className="text-2xl font-semibold">Today</h1>
-        </div>
-        <div className="flex items-center">
-          <button className={btnGhost} onClick={() => setOverwhelm((v) => !v)}>
-            {overwhelm ? "Exit overwhelm" : "Overwhelm mode"}
+    <div className={`space-y-5 ${bare ? "mx-auto max-w-3xl lg:pt-6" : ""}`}>
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <h1 className={bare ? "sr-only" : pageTitle}>
+          <time dateTime={date}>{dateWords(date)}</time>
+        </h1>
+        <div className="flex items-center max-sm:-ml-2.5">
+          {plan.energy && !bare && !plan.closedAt ? (
+            <button
+              className={btnQuiet}
+              disabled={Boolean(busy)}
+              onClick={() =>
+                run("energy", async () => {
+                  skipEnergy(null);
+                  await savePlan({ energy: null });
+                })
+              }
+            >
+              {{ low: "Low", med: "Medium", high: "High" }[plan.energy]} energy
+            </button>
+          ) : null}
+          <button
+            className={btnQuiet}
+            aria-pressed={bare}
+            onClick={() => setOneThing(bare ? null : "on")}
+          >
+            {bare ? "Show everything" : "Just one thing"}
           </button>
           <Hint k="overwhelm" />
         </div>
       </header>
 
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
+      {main}
+      <ErrorText>{error}</ErrorText>
 
-      <Card>
-        <div className="flex items-center justify-between gap-1">
-          <div className={`${label} flex items-center`}>
-            {overwhelm ? "One thing" : "1 · Today's highlight"}
-            <Hint k="highlight" />
-          </div>
-          {!highlight ? (
-            <div className="flex items-center">
-              <BusyButton
-                busy={busy === "pick"}
-                className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-fg"
-                onClick={pickForMe}
-              >
-                {busy === "pick" ? "Picking" : "Pick for me"}
-              </BusyButton>
-              <Hint k="pickForMe" />
-            </div>
-          ) : null}
+      {bare ? null : (
+        <div className="grid items-start gap-5 md:grid-cols-[3fr_2fr]">
+          <BrainDump
+            key={plan.id}
+            plan={plan}
+            leftover={day?.leftoverDump ?? null}
+            savePlan={savePlan}
+          />
+          <TinyHabit key={`${plan.id}-habit`} plan={plan} savePlan={savePlan} />
         </div>
+      )}
 
-        {!highlight && !tasksError && !overwhelm ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-border pb-3">
-            <span className={`${label} flex items-center`}>
-              Energy <Hint k="energy" />
-            </span>
-            {(["low", "med", "high"] as const).map((energy) => (
-              <button
-                key={energy}
-                disabled={busy === "energy"}
-                onClick={() => run("energy", () => savePlan({ energy }))}
-                className={`${plan.energy === energy ? btn : btnGhost} disabled:opacity-40`}
-              >
-                {energy}
-              </button>
-            ))}
-            {busy === "energy" ? <Spinner className="text-muted" /> : null}
+      {bare || plan.closedAt || highlightDone ? null : (
+        <section className="flex flex-wrap items-center justify-between gap-3 px-1 pt-2">
+          <div className="flex items-center gap-3">
+            <Octopus mood="sleepy" className="h-12 w-12" />
+            <div>
+              <h2 className={sectionTitle}>Enough for today?</h2>
+              <p className="text-muted">Closing takes about a minute.</p>
+            </div>
           </div>
-        ) : null}
+          <button className={btnGhost} onClick={() => setClosing(true)}>
+            Close the day
+          </button>
+        </section>
+      )}
 
-        {highlightDone && highlight ? (
-          <div className="mt-3">
-            <p className="text-lg font-medium text-muted">{highlight.title}</p>
-            <p className="mt-1 text-xs uppercase tracking-wide text-muted">
-              Done today
-            </p>
-            <div className="mt-4">
-              <BusyButton
-                className={btnGhost}
-                busy={busy === "change"}
-                onClick={() =>
-                  run("change", () => savePlan({ highlightTaskId: null }))
-                }
-              >
-                Change highlight
-              </BusyButton>
-            </div>
-          </div>
-        ) : highlight ? (
-          <div className="mt-3">
-            <p className="text-lg font-medium">{highlight.title}</p>
-            {highlight.firstStep ? (
-              <p className="mt-1 text-sm text-muted">
-                First step: {highlight.firstStep}
-              </p>
-            ) : null}
-            <div className="mt-4 flex flex-wrap gap-2">
-              <BusyButton busy={busy === "done"} onClick={completeHighlight}>
-                {busy === "done" ? "Saving" : "Mark done"}
-              </BusyButton>
-              <BusyButton
-                className={btnGhost}
-                busy={busy === "change"}
-                onClick={() =>
-                  run("change", () => savePlan({ highlightTaskId: null }))
-                }
-              >
-                Change
-              </BusyButton>
-            </div>
-          </div>
-        ) : tasksError ? (
-          <div className="mt-3">
-            <LoadError
-              message="Could not load tasks."
-              onRetry={() => mutateTasks()}
-            />
-          </div>
-        ) : (
-          <div className="mt-3 space-y-2">
-            {open.slice(0, 6).map((task) => (
-              <button
-                key={task.id}
-                disabled={busy === "pick"}
-                onClick={() =>
-                  run("pick", () => savePlan({ highlightTaskId: task.id }))
-                }
-                className="block w-full rounded-lg border border-border px-3 py-2 text-left text-sm transition-colors hover:border-fg/40 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
-              >
-                <span className="mr-2 text-xs uppercase text-muted">
-                  {task.bucket}
-                </span>
-                {task.title}
-              </button>
-            ))}
-            {open.length === 0 ? (
-              <p className="text-sm text-muted">
-                No open tasks. Capture some in Inbox.
-              </p>
-            ) : null}
-          </div>
-        )}
-      </Card>
-
-      {!overwhelm ? (
-        <>
-          <Card>
-            <div className={`${label} flex items-center`}>
-              2 · Brain dump <Hint k="brainDump" />
-              {busy === "dump" ? (
-                <span className="ml-2 normal-case tracking-normal">Saving…</span>
-              ) : null}
-            </div>
-            <textarea
-              aria-label="Brain dump"
-              key={`${plan.id}-dump`}
-              defaultValue={plan.brainDump ?? ""}
-              onChange={(event) =>
-                scheduleSave(dumpTimer, "dump", {
-                  brainDump: event.target.value,
-                })
-              }
-              onBlur={(event) =>
-                flushSave(dumpTimer, "dump", {
-                  brainDump: event.target.value,
-                })
-              }
-              rows={4}
-              placeholder="Empty your head. No order needed."
-              className={`${input} mt-2 resize-y`}
-            />
-          </Card>
-
-          <Card>
-            <div className={`${label} flex items-center`}>
-              3 · Micro-commitment (2 minutes) <Hint k="micro" />
-            </div>
-            <div className="mt-2 flex gap-2">
-              <input
-                aria-label="Micro-commitment"
-                key={`${plan.id}-micro`}
-                defaultValue={plan.microCommitment ?? ""}
-                onChange={(event) =>
-                  scheduleSave(microTimer, "micro", {
-                    microCommitment: event.target.value,
-                  })
-                }
-                onBlur={(event) =>
-                  flushSave(microTimer, "micro", {
-                    microCommitment: event.target.value,
-                  })
-                }
-                placeholder="One tiny step toward a habit"
-                className={input}
-              />
-              <BusyButton
-                className={plan.microDone ? btn : btnGhost}
-                busy={busy === "micro" || busy === "microDone"}
-                onClick={() =>
-                  run("microDone", () => savePlan({ microDone: !plan.microDone }))
-                }
-              >
-                {plan.microDone ? "Done" : "Not yet"}
-              </BusyButton>
-            </div>
-          </Card>
-        </>
+      {closing ? (
+        <CloseDay
+          plan={plan}
+          day={day}
+          open={open}
+          onClose={() => setClosing(false)}
+          onSaved={() => mutatePlan()}
+        />
       ) : null}
-
-      <SprintCard
-        sprint={sprint}
-        tasks={tasks}
-        highlight={highlight}
-        busy={busy}
-        run={run}
-      />
     </div>
+  );
+}
+
+function WorkOn({
+  task,
+  eyebrow,
+  lowEnergy,
+  busy,
+  onStart,
+  onStep,
+  onDone,
+  onSwap,
+}: {
+  task: Task;
+  eyebrow: string;
+  lowEnergy: boolean;
+  busy: string | null;
+  onStart: (minutes: number) => void;
+  onStep: (step: string | null) => Promise<void>;
+  onDone: () => void;
+  onSwap: () => void;
+}) {
+  const [minutes, setMinutes] = useState(lowEnergy ? 5 : 15);
+  const running = useSprint();
+  const [, setMinimised] = useStored("minimised");
+
+  return (
+    <section className={stage}>
+      <p className="flex items-center font-semibold">
+        {eyebrow} <Hint k="highlight" />
+      </p>
+      <h2 className={`${stageTitle} mt-1`}>{task.title}</h2>
+
+      <div className="mt-6 rounded-2xl bg-card p-5">
+        <FirstStep task={task} busy={busy === "step"} onSave={onStep} />
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4">
+        {running ? (
+          <button className={btn} onClick={() => setMinimised(null)}>
+            Back to the timer
+          </button>
+        ) : (
+          <>
+            <fieldset>
+              <legend className={`${label} text-fg!`}>
+                For how long?
+                <Hint k="sprint" />
+              </legend>
+              <div className="mt-2 flex gap-2">
+                {LENGTHS.map((length) => (
+                  <button
+                    key={length}
+                    className={choice}
+                    aria-pressed={minutes === length}
+                    onClick={() => setMinutes(length)}
+                  >
+                    {length} min
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <BusyButton
+              className={`${btn} min-h-12! px-7! text-lg! max-sm:w-full`}
+              busy={busy === "start"}
+              onClick={() => onStart(minutes)}
+            >
+              Start
+            </BusyButton>
+          </>
+        )}
+      </div>
+
+      <div className="-ml-2.5 mt-4 flex flex-wrap">
+        <BusyButton
+          className={btnQuiet}
+          busy={busy === "done"}
+          onClick={onDone}
+        >
+          It&apos;s done
+        </BusyButton>
+        <BusyButton
+          className={btnQuiet}
+          busy={busy === "swap"}
+          onClick={onSwap}
+        >
+          Swap it
+        </BusyButton>
+      </div>
+    </section>
+  );
+}
+
+function Closed({
+  date,
+  tasks,
+  busy,
+  onReopen,
+}: {
+  date: string;
+  tasks: Task[];
+  busy: boolean;
+  onReopen: () => void;
+}) {
+  const { data: tomorrow } = useSWR<DailyPlan>(
+    `/api/v1/daily?date=${addDays(date, 1)}`,
+    fetcher,
+  );
+  const next = tasks.find((task) => task.id === tomorrow?.highlightTaskId);
+  return (
+    <section className={stage}>
+      <Octopus mood="sleepy" className="h-20 w-20" />
+      <h2 className={`${stageTitle} mt-4`}>That&apos;s today closed.</h2>
+      <p className="mt-2 text-lg">
+        {next ? `Tomorrow starts with: ${next.title}.` : "Rest well."}
+      </p>
+      <BusyButton
+        className={`${btnQuiet} -ml-2.5 mt-6`}
+        busy={busy}
+        onClick={onReopen}
+      >
+        Reopen today
+      </BusyButton>
+    </section>
   );
 }
 
 function TodaySkeleton() {
   return (
-    <div className="space-y-4" aria-busy="true">
-      <div className="flex items-end justify-between gap-3">
-        <div className="space-y-2">
-          <Skeleton className="h-3 w-28" />
-          <Skeleton className="h-8 w-24" />
-        </div>
-        <Skeleton className="h-9 w-36" />
+    <div className="space-y-5" aria-busy="true">
+      <Skeleton className="h-10 w-64" />
+      <Skeleton className="h-80 w-full rounded-3xl!" />
+      <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
+        <Skeleton className="h-56 w-full" />
+        <Skeleton className="h-40 w-full" />
       </div>
-      <Skeleton className="h-28 w-full" />
-      <Skeleton className="h-36 w-full" />
-      <Skeleton className="h-36 w-full" />
-      <Skeleton className="h-20 w-full" />
     </div>
   );
 }

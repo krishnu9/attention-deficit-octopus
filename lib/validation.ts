@@ -14,6 +14,15 @@ export function isDate(value: unknown): value is string {
   );
 }
 
+export function isTimeZone(value: string) {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function isUuid(value: unknown): value is string {
   return (
     typeof value === "string" &&

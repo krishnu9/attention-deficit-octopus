@@ -17,7 +17,7 @@ export function InstallHint() {
   if (state === "hidden") return null;
 
   return (
-    <p className="mt-2 text-xs text-muted">
+    <p className="mt-2 text-sm text-muted">
       {state === "ios"
         ? "Install: tap Share, then Add to Home Screen."
         : "Install: open the browser menu, then Add to Home screen."}

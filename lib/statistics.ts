@@ -1,6 +1,8 @@
 type Bucket = "must" | "should" | "could";
 type Energy = "low" | "med" | "high";
 
+const ENERGY_RANK = { low: 0, med: 1, high: 2 };
+
 export type Scorable = {
   bucket: Bucket;
   energy: Energy;
@@ -18,7 +20,12 @@ export function scoreTasks<T extends Scorable>(
   return tasks
     .map((task) => {
       let score = bucketWeight[task.bucket];
-      if (energy && task.energy === energy) score += 5;
+      if (energy) {
+        const gap = ENERGY_RANK[task.energy] - ENERGY_RANK[energy];
+        if (gap === 0) score += 5;
+        // A task that needs more than the person has is a poor suggestion.
+        else if (gap > 0) score -= gap === 1 ? 2 : 8;
+      }
       if (task.due && new Date(task.due) <= now) score += 4;
       if (task.estimateMin && task.estimateMin <= 15) score += 1;
       if (task.firstStep) score += 1;
@@ -28,9 +35,27 @@ export function scoreTasks<T extends Scorable>(
 }
 
 type Plan = {
+  date: string;
   highlightTaskId: string | null;
+  microCommitment: string | null;
   microDone: boolean;
+  brainDump: string | null;
+  energy: Energy | null;
+  whatHelped: string | null;
+  closedAt: Date | null;
 };
+
+// Opening the app creates an empty plan, which is not a day of activity.
+function hasActivity(plan: Plan) {
+  return Boolean(
+    plan.highlightTaskId ||
+      plan.microDone ||
+      plan.microCommitment?.trim() ||
+      plan.brainDump?.trim() ||
+      plan.energy ||
+      plan.closedAt,
+  );
+}
 
 type DoneTask = {
   id: string;
@@ -45,6 +70,14 @@ type Session = {
   kind: "focus" | "break";
 };
 
+export function focusMinutes(sessions: Session[]) {
+  const total = sessions.reduce((sum, session) => {
+    if (session.kind !== "focus" || !session.endedAt) return sum;
+    return sum + (session.endedAt.getTime() - session.startedAt.getTime()) / 60000;
+  }, 0);
+  return Math.round(total);
+}
+
 export function summarizeWeek(
   weekStart: string,
   plans: Plan[],
@@ -58,14 +91,9 @@ export function summarizeWeek(
   const byBucket = { must: 0, should: 0, could: 0 };
   for (const task of done) byBucket[task.bucket] += 1;
 
-  const sprintMinutes = focus.reduce((sum, session) => {
-    if (!session.endedAt) return sum;
-    return sum + (session.endedAt.getTime() - session.startedAt.getTime()) / 60000;
-  }, 0);
-
   return {
     weekStart,
-    daysTracked: plans.length,
+    daysTracked: plans.filter(hasActivity).length,
     highlightsSet: highlightPlans.length,
     highlightsDone: highlightPlans.filter((plan) =>
       highlightIds.has(plan.highlightTaskId!),
@@ -77,6 +105,10 @@ export function summarizeWeek(
     estimateMin: done.reduce((sum, task) => sum + (task.estimateMin ?? 0), 0),
     actualMin: done.reduce((sum, task) => sum + (task.actualMin ?? 0), 0),
     sprints: focus.length,
-    sprintMinutes: Math.round(sprintMinutes),
+    sprintMinutes: focusMinutes(focus),
+    helped: plans
+      .filter((plan) => plan.whatHelped?.trim())
+      .map((plan) => ({ date: plan.date, text: plan.whatHelped!.trim() }))
+      .sort((a, b) => a.date.localeCompare(b.date)),
   };
 }

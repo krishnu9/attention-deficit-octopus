@@ -6,10 +6,13 @@ import { api, fetcher, type Goal, type Project } from "@/lib/client";
 import {
   BusyButton,
   Card,
+  ErrorText,
   LoadError,
+  PageHeader,
   Skeleton,
+  btnGhost,
   input,
-  label,
+  sectionTitle,
 } from "@/components/ui";
 import { Hint } from "@/components/hint";
 import { useBusy } from "@/components/use-busy";
@@ -71,13 +74,10 @@ export default function ProjectsPage() {
     goals.find((goal) => goal.id === id)?.title ?? null;
 
   return (
-    <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-semibold">Projects</h1>
-        <p className="text-sm text-muted">
-          Small daily actions, connected to what matters.
-        </p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader title="Projects">
+        Small daily actions, connected to what matters.
+      </PageHeader>
 
       {goalsError ? (
         <LoadError
@@ -92,28 +92,24 @@ export default function ProjectsPage() {
         />
       ) : null}
 
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText>{error}</ErrorText>
 
       <Card>
-        <p className={`${label} flex items-center`}>
+        <h2 className={`${sectionTitle} flex items-center`}>
           Goals <Hint k="goals" />
-        </p>
-        <div className="mt-3 space-y-2" aria-busy={loadingGoals}>
+        </h2>
+        <div className="mt-2 divide-y divide-border" aria-busy={loadingGoals}>
           {loadingGoals ? <Skeleton className="h-16 w-full" /> : null}
           {goals.map((goal) => (
-            <div key={goal.id} className="rounded-xl border border-border p-3">
-              <p className="font-medium">{goal.title}</p>
+            <div key={goal.id} className="py-3">
+              <p className="text-lg font-medium">{goal.title}</p>
               {goal.why ? (
-                <p className="text-sm text-muted">{goal.why}</p>
+                <p className="text-muted">{goal.why}</p>
               ) : null}
             </div>
           ))}
           {!loadingGoals && !goalsError && goals.length === 0 ? (
-            <p className="text-sm text-muted">No goals yet.</p>
+            <p className="text-muted">No goals yet.</p>
           ) : null}
         </div>
         <form onSubmit={addGoal} className="mt-4 flex flex-col gap-2 sm:flex-row">
@@ -121,25 +117,27 @@ export default function ProjectsPage() {
             value={goalTitle}
             onChange={(event) => setGoalTitle(event.target.value)}
             placeholder="Goal"
+            aria-label="New goal"
             className={input}
           />
           <input
             value={goalWhy}
             onChange={(event) => setGoalWhy(event.target.value)}
             placeholder="Why it matters"
+            aria-label="Why the goal matters"
             className={input}
           />
-          <BusyButton busy={busy === "goal"}>
+          <BusyButton className={btnGhost} busy={busy === "goal"}>
             {busy === "goal" ? "Adding" : "Add goal"}
           </BusyButton>
         </form>
       </Card>
 
       <Card>
-        <p className={`${label} flex items-center`}>
+        <h2 className={`${sectionTitle} flex items-center`}>
           Projects <Hint k="projects" />
-        </p>
-        <div className="mt-3 space-y-3" aria-busy={loadingProjects}>
+        </h2>
+        <div className="mt-2 divide-y divide-border" aria-busy={loadingProjects}>
           {loadingProjects ? (
             <>
               <Skeleton className="h-20 w-full" />
@@ -151,21 +149,23 @@ export default function ProjectsPage() {
               ? Math.round((project.done / project.total) * 100)
               : 0;
             return (
-              <div key={project.id} className="rounded-xl border border-border p-3">
+              <div key={project.id} className="py-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-medium">{project.title}</p>
-                  <span className="text-xs text-muted">
-                    {project.done}/{project.total}
+                  <p className="text-lg font-medium">{project.title}</p>
+                  <span className="shrink-0 text-sm text-muted">
+                    {project.total
+                      ? `${project.done} of ${project.total} done`
+                      : "No tasks yet"}
                   </span>
                 </div>
                 {goalName(project.goalId) ? (
-                  <p className="text-xs text-muted">
+                  <p className="text-sm text-muted">
                     {goalName(project.goalId)}
                   </p>
                 ) : null}
-                <div className="mt-2 h-2 w-full rounded-full bg-border">
+                <div className="mt-2 h-2.5 w-full rounded-full bg-tint">
                   <div
-                    className="h-2 rounded-full bg-accent"
+                    className="h-2.5 rounded-full bg-accent"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -173,7 +173,7 @@ export default function ProjectsPage() {
             );
           })}
           {!loadingProjects && !projectsError && projects.length === 0 ? (
-            <p className="text-sm text-muted">No projects yet.</p>
+            <p className="text-muted">No projects yet.</p>
           ) : null}
         </div>
         <form
@@ -184,11 +184,13 @@ export default function ProjectsPage() {
             value={projectTitle}
             onChange={(event) => setProjectTitle(event.target.value)}
             placeholder="Project"
+            aria-label="New project"
             className={input}
           />
           <select
             value={projectGoal}
             onChange={(event) => setProjectGoal(event.target.value)}
+            aria-label="Goal for the new project"
             className={input}
           >
             <option value="">No goal</option>
@@ -198,7 +200,7 @@ export default function ProjectsPage() {
               </option>
             ))}
           </select>
-          <BusyButton busy={busy === "project"}>
+          <BusyButton className={btnGhost} busy={busy === "project"}>
             {busy === "project" ? "Adding" : "Add project"}
           </BusyButton>
         </form>

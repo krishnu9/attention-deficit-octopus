@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { btn, input, label } from "@/components/ui";
+import { Octopus } from "@/components/octopus";
+import { BusyButton, ErrorText, btn, input, label } from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,39 +33,42 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6">
-      <h1 className="text-2xl font-semibold">Inky</h1>
-      <p className="mt-1 text-sm text-muted">
+    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-10">
+      <Octopus className="h-24 w-24" />
+      <h1 className="mt-5 font-display text-5xl font-bold tracking-tight">
+        Inky
+      </h1>
+      <p className="mt-2 text-lg text-muted">
         Small steps. No guilt. Just show up.
       </p>
-      <form onSubmit={submit} className="mt-8 space-y-3">
-        <div>
-          <label className={label}>Email</label>
+      <form onSubmit={submit} className="mt-8 space-y-4">
+        <label className="block space-y-1">
+          <span className={label}>Email</span>
           <input
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             autoComplete="email"
             autoFocus
-            className={`${input} mt-1`}
+            className={input}
           />
-        </div>
-        <div>
-          <label className={label}>Password</label>
+        </label>
+        <label className="block space-y-1">
+          <span className={label}>Password</span>
           <input
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             autoComplete="current-password"
-            className={`${input} mt-1`}
+            className={input}
           />
-        </div>
-        {error ? <p className="text-sm text-danger">{error}</p> : null}
-        <button type="submit" disabled={loading} className={`${btn} w-full`}>
-          {loading ? "Signing in…" : "Sign in"}
-        </button>
+        </label>
+        <ErrorText>{error}</ErrorText>
+        <BusyButton type="submit" busy={loading} className={`${btn} w-full`}>
+          {loading ? "Signing in" : "Sign in"}
+        </BusyButton>
       </form>
-      <p className="mt-6 text-xs text-muted">
+      <p className="mt-6 text-sm text-muted">
         Accounts are invite-only. Ask the owner for access.
       </p>
     </main>

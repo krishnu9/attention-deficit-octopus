@@ -9,10 +9,13 @@ import { useSignOut } from "@/components/nav";
 import {
   BusyButton,
   Card,
+  PageHeader,
   Skeleton,
   btnGhost,
+  btnQuiet,
   input,
   label,
+  sectionTitle,
 } from "@/components/ui";
 
 type ApiKey = {
@@ -140,26 +143,23 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <header className="flex items-center gap-2">
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <Hint k="settings" />
-      </header>
+    <div className="space-y-5">
+      <PageHeader title="Settings" hint={<Hint k="settings" />} />
 
       {message ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-lg border border-border bg-card px-3 py-2 text-sm"
+          className="rounded-xl bg-tint px-4 py-3"
         >
           {message}
         </p>
       ) : null}
 
       <Card>
-        <p className={label}>Account</p>
-        <p className="mt-2 text-sm">{session?.user?.name}</p>
-        <p className="text-sm text-muted">{session?.user?.email}</p>
+        <h2 className={sectionTitle}>Account</h2>
+        <p className="mt-2">{session?.user?.name}</p>
+        <p className="text-muted">{session?.user?.email}</p>
         <InstallHint />
         <BusyButton
           className={`${btnGhost} mt-4 lg:hidden`}
@@ -173,26 +173,26 @@ export default function SettingsPage() {
       <ConnectedApps />
 
       <Card>
-        <p className={`${label} flex items-center`}>
+        <h2 className={`${sectionTitle} flex items-center`}>
           Agent API keys <Hint k="agentKeys" />
-        </p>
+        </h2>
         <div className="mt-3 space-y-2" aria-busy={loadingKeys}>
           {loadingKeys ? <Skeleton className="h-11 w-full" /> : null}
           {keys.map((key) => (
             <div
               key={key.id}
-              className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
+              className="flex items-center justify-between gap-2 rounded-xl border border-border py-2 pl-4 pr-2"
               aria-busy={busy === `delete:${key.id}`}
             >
               <span>
                 {key.name || "key"}
-                <span className="ml-2 font-mono text-xs text-muted">
+                <span className="ml-2 font-mono text-sm text-muted">
                   {key.start}…
                 </span>
               </span>
               <button
                 disabled={busy === `delete:${key.id}`}
-                className="-my-2 min-h-11 shrink-0 px-2 text-xs text-danger hover:underline disabled:opacity-40"
+                className={`${btnQuiet} shrink-0 text-danger!`}
                 onClick={() => deleteKey(key.id)}
               >
                 {busy === `delete:${key.id}` ? "Revoking…" : "Revoke"}
@@ -200,7 +200,7 @@ export default function SettingsPage() {
             </div>
           ))}
           {!loadingKeys && keys.length === 0 ? (
-            <p className="text-sm text-muted">No keys yet.</p>
+            <p className="text-muted">No keys yet.</p>
           ) : null}
         </div>
         <form onSubmit={createKey} className="mt-3 flex gap-2">
@@ -208,79 +208,83 @@ export default function SettingsPage() {
             value={keyName}
             onChange={(event) => setKeyName(event.target.value)}
             placeholder="Key name"
+            aria-label="Key name"
             className={input}
           />
-          <BusyButton busy={busy === "create"}>
+          <BusyButton
+            className={`${btnGhost} whitespace-nowrap`}
+            busy={busy === "create"}
+          >
             {busy === "create" ? "Creating" : "Create key"}
           </BusyButton>
         </form>
         {newKey ? (
           <div className="mt-3">
-            <p className="text-xs text-muted">Your new key:</p>
-            <code className="mt-1 block break-all rounded-lg border border-border bg-bg p-2 font-mono text-xs">
+            <p className="text-sm text-muted">Your new key:</p>
+            <code className="mt-1 block break-all rounded-xl bg-tint p-3 font-mono text-sm">
               {newKey}
             </code>
           </div>
         ) : null}
-        <p className="mt-3 text-xs text-muted">
+        <p className="mt-3 text-sm text-muted">
           Use it as <code>Authorization: Bearer &lt;key&gt;</code>.
         </p>
       </Card>
 
       <Card>
-        <p className={`${label} flex items-center`}>
+        <h2 className={`${sectionTitle} flex items-center`}>
           Calendar <Hint k="calendar" />
-        </p>
+        </h2>
         <form
           key={session?.user?.id ?? "loading"}
           onSubmit={saveCalendar}
           className="mt-4 space-y-3"
         >
-          <div>
-            <label className={label}>Calendar ID</label>
-            <input
+          <label className="block">
+              <span className={label}>Calendar ID</span>
+              <input
               name="calendarId"
               defaultValue={session?.user?.calendarId ?? ""}
               placeholder="you@gmail.com"
               className={`${input} mt-1`}
             />
-          </div>
+            </label>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className={label}>Timezone</label>
+            <label className="block">
+              <span className={label}>Timezone</span>
               <input
                 name="timezone"
                 defaultValue={session?.user?.timezone ?? "Asia/Kolkata"}
                 className={`${input} mt-1`}
               />
-            </div>
-            <div>
-              <label className={label}>Highlight time</label>
+            </label>
+            <label className="block">
+              <span className={label}>Highlight time</span>
               <input
                 type="time"
                 name="highlightTime"
                 defaultValue={session?.user?.highlightTime ?? "09:00"}
                 className={`${input} mt-1`}
               />
-            </div>
-            <div>
-              <label className={label}>Micro time</label>
+            </label>
+            <label className="block">
+              <span className={label}>Micro time</span>
               <input
                 type="time"
                 name="microTime"
                 defaultValue={session?.user?.microTime ?? "20:00"}
                 className={`${input} mt-1`}
               />
-            </div>
-            <div>
-              <label className={label}>Due task time</label>
+            </label>
+            <label className="block">
+              <span className={label}>Due task time</span>
               <input
                 type="time"
                 name="dueTime"
                 defaultValue={session?.user?.dueTime ?? "09:00"}
                 className={`${input} mt-1`}
               />
-            </div>
+            </label>
           </div>
           <div className="flex gap-2 pt-1">
             <BusyButton busy={busy === "calendar"} type="submit">
@@ -299,7 +303,7 @@ export default function SettingsPage() {
       </Card>
 
       <Card>
-        <p className={label}>Change password</p>
+        <h2 className={sectionTitle}>Change password</h2>
         <form onSubmit={changePassword} className="mt-3 space-y-2">
           <input
             type="password"
@@ -311,6 +315,7 @@ export default function SettingsPage() {
               })
             }
             placeholder="Current password"
+            aria-label="Current password"
             autoComplete="current-password"
             className={input}
           />
@@ -321,10 +326,15 @@ export default function SettingsPage() {
               setPasswords({ ...passwords, newPassword: event.target.value })
             }
             placeholder="New password"
+            aria-label="New password"
             autoComplete="new-password"
             className={input}
           />
-          <BusyButton busy={busy === "password"} type="submit">
+          <BusyButton
+            className={btnGhost}
+            busy={busy === "password"}
+            type="submit"
+          >
             {busy === "password" ? "Changing" : "Change password"}
           </BusyButton>
         </form>

@@ -26,6 +26,17 @@ export type DailyPlan = {
   microDone: boolean;
   mode: "simple" | "advanced";
   energy: "low" | "med" | "high" | null;
+  whatHelped: string | null;
+  closedAt: string | null;
+};
+
+/** What happened on a day, and what earlier days left behind. */
+export type DayContext = {
+  date: string;
+  focusMinutes: number;
+  tasksDone: { id: string; title: string }[];
+  carryover: { date: string; task: Task } | null;
+  leftoverDump: { date: string; text: string } | null;
 };
 
 export type Sprint = {
@@ -34,6 +45,7 @@ export type Sprint = {
   startedAt: string;
   endedAt: string | null;
   kind: "focus" | "break";
+  plannedMin: number | null;
   focusRating: number | null;
   notes: string | null;
 };
@@ -51,6 +63,7 @@ export type Summary = {
   actualMin: number;
   sprints: number;
   sprintMinutes: number;
+  helped: { date: string; text: string }[];
 };
 
 export type Review = {
@@ -94,6 +107,12 @@ export async function api<T = unknown>(
 }
 
 export const fetcher = <T = unknown>(url: string) => api<T>(url);
+
+/** The day's address, with the device's zone so its midnight matches the date. */
+export function dayPath(date: string) {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
+  return `/api/v1/day?date=${date}&timeZone=${encodeURIComponent(timeZone)}`;
+}
 
 export function today() {
   const d = new Date();

@@ -3,7 +3,14 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Hint } from "@/components/hint";
-import { Card, LoadError, Skeleton, btnGhost, label } from "@/components/ui";
+import {
+  Card,
+  LoadError,
+  Skeleton,
+  btnGhost,
+  btnQuiet,
+  sectionTitle,
+} from "@/components/ui";
 import { api, fetcher } from "@/lib/client";
 import { MCP_PATH } from "@/lib/mcp/config";
 import type { Connection } from "@/lib/mcp/connections";
@@ -64,9 +71,9 @@ export function ConnectedApps() {
 
   return (
     <Card>
-      <p className={`${label} flex items-center`}>
+      <h2 className={`${sectionTitle} flex items-center`}>
         Claude and ChatGPT <Hint k="connectedApps" />
-      </p>
+      </h2>
 
       <div className="mt-3 space-y-2" aria-busy={!data && !error}>
         {!data && !error ? <Skeleton className="h-11 w-full" /> : null}
@@ -79,11 +86,11 @@ export function ConnectedApps() {
         {data?.map((connection) => (
           <div
             key={connection.clientId}
-            className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
+            className="flex items-center justify-between gap-2 rounded-xl border border-border py-2 pl-4 pr-2"
           >
             <span className="min-w-0">
               <span className="block truncate">{connection.name}</span>
-              <span className="block truncate text-xs text-muted">
+              <span className="block truncate text-sm text-muted">
                 {connection.host ? `${connection.host} · ` : ""}
                 {connection.canWrite ? "Can make changes" : "Can only look"}
               </span>
@@ -91,7 +98,7 @@ export function ConnectedApps() {
             <button
               type="button"
               disabled={busy === connection.clientId}
-              className="min-h-11 shrink-0 text-xs text-danger hover:underline disabled:opacity-40 sm:min-h-0"
+              className={`${btnQuiet} shrink-0 text-danger!`}
               onClick={() => remove(connection)}
             >
               {busy === connection.clientId ? "Disconnecting…" : "Disconnect"}
@@ -99,7 +106,7 @@ export function ConnectedApps() {
           </div>
         ))}
         {data?.length === 0 ? (
-          <p className="text-sm text-muted">
+          <p className="text-muted">
             Talk to your tasks from an AI app. Copy the address, then follow the
             steps for your app.
           </p>
@@ -113,13 +120,13 @@ export function ConnectedApps() {
       >
         Copy address
       </button>
-      <p role="status" className="mt-2 break-all text-xs text-muted">
+      <p role="status" className="mt-2 break-all text-sm text-muted empty:hidden">
         {message}
       </p>
 
       {guides.map((guide) => (
-        <details key={guide.app} className="mt-2 text-sm">
-          <summary className="cursor-pointer py-1">
+        <details key={guide.app} className="mt-2">
+          <summary className="py-2 font-semibold">
             Connect {guide.app}
           </summary>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">

@@ -19,6 +19,8 @@ const allowed = [
   "microDone",
   "mode",
   "energy",
+  "whatHelped",
+  "closed",
 ] as const;
 
 export async function GET(request: Request) {
@@ -47,6 +49,12 @@ export async function POST(request: Request) {
       if (value !== null && !isUuid(value)) {
         return badRequest("highlightTaskId must be a UUID");
       }
+    } else if (key === "closed") {
+      if (typeof value !== "boolean") {
+        return badRequest("closed must be a boolean");
+      }
+      patch.closedAt = value ? new Date() : null;
+      continue;
     } else if (key === "microDone") {
       if (typeof value !== "boolean") {
         return badRequest("microDone must be a boolean");

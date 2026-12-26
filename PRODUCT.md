@@ -23,8 +23,9 @@ The product gives agents and the dashboard the same data through one REST API. A
 - The app runs in a browser at a Vercel URL. It installs to a phone home screen as a web app; there is no native app.
 - Without a connection the app opens and accepts captures. All other data needs a connection.
 - The dashboard refreshes on save and when the tab regains focus. It has no push update.
-- A daily flow uses energy level, a brain dump, one highlight, one 2-minute commitment, a focus sprint, and an overwhelm mode.
-- A weekly flow uses highlight rate, focus minutes, urgent share, time estimate, and a written review.
+- A daily flow starts with an unfinished highlight, energy, and one suggested task. It moves to a tiny first step and a visible countdown. It ends with an optional close: what happened, what helped, and one thing for tomorrow.
+- "Just one thing" mode hides everything except the highlight.
+- A weekly flow uses focus minutes, highlights done, what helped, time estimate, and a written review.
 - Agents call the API with a bearer key that the user creates in Settings.
 - Google Calendar is optional and creates events for the highlight, the micro-commitment, and task due dates.
 
@@ -35,6 +36,7 @@ The product gives agents and the dashboard the same data through one REST API. A
 - Auth uses email and password. Public sign-up is off. The seed script creates the first account. There is no password reset email.
 - Agent API keys have no expiry and no rate limit.
 - Times are set per user. The default timezone is `Asia/Kolkata`.
+- First-step suggestions come from word rules in `lib/steps.ts`, not from AI.
 - Every screen has tappable `?` hints. Hint text lives in `lib/hints.ts`.
 - Open decision: the product is multi-user, but public sign-up stays off in the current code. The sign-up and invite flow is not decided.
 - Open decision: no pricing, licensing, or commercial model is confirmed. Vercel Hobby is not for commercial use.
@@ -51,7 +53,7 @@ The product gives agents and the dashboard the same data through one REST API. A
 
 - The README documents the screens, the API, the calendar setup, and the deploy steps.
 - No customer testimonials, case studies, benchmarks, or press exist. Future work must not fabricate them.
-- No logo asset exists. The app uses a browser favicon only.
+- The logo is an octopus, drawn in `components/octopus.tsx`. App icons come from the same shape.
 
 ## Product Principles
 

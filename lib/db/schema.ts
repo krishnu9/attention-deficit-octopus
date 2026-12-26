@@ -88,6 +88,8 @@ export const dailyPlans = pgTable(
     microDone: boolean("micro_done").notNull().default(false),
     mode: modeEnum("mode").notNull().default("simple"),
     energy: energyEnum("energy"),
+    whatHelped: text("what_helped"),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -106,6 +108,8 @@ export const sprints = pgTable("sprints", {
     .defaultNow(),
   endedAt: timestamp("ended_at", { withTimezone: true }),
   kind: sprintKindEnum("kind").notNull().default("focus"),
+  /** Countdown length. Null means an open-ended timer. */
+  plannedMin: integer("planned_min"),
   focusRating: integer("focus_rating"),
   notes: text("notes"),
 });
