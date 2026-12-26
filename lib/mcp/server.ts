@@ -26,7 +26,7 @@ import {
   upsertReview,
   weekSummary,
 } from "../data";
-import { sprintMinutes } from "../sprints";
+import { MAX_PLANNED_MIN, sprintMinutes } from "../sprints";
 import { addDays, localDateInZone } from "../time";
 import { TASK_BUCKETS, TASK_ENERGIES, TASK_STATUSES } from "../validation";
 import { compactTask, mondayOf } from "./format";
@@ -137,6 +137,7 @@ export function createInkyServer(userId: string, canWrite: boolean) {
     const task = sprint.taskId ? await getTask(userId, sprint.taskId) : null;
     return {
       kind: sprint.kind,
+      plannedMinutes: sprint.plannedMin,
       startedAt: sprint.startedAt.toISOString(),
       minutes: sprintMinutes(sprint.startedAt, sprint.endedAt ?? new Date()),
       task: task?.title ?? null,
@@ -415,6 +416,15 @@ export function createInkyServer(userId: string, canWrite: boolean) {
       inputSchema: z.object({
         taskId: id.optional(),
         kind: z.enum(["focus", "break"]).default("focus"),
+        plannedMin: z
+          .number()
+          .int()
+          .min(1)
+          .max(MAX_PLANNED_MIN)
+          .optional()
+          .describe(
+            "Countdown length in minutes, such as 5, 15, or 25. Leave out for an open-ended timer.",
+          ),
       }),
       annotations: ADD,
     },

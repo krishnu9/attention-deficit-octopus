@@ -5,9 +5,8 @@ import {
   startSprint,
   updateSprint,
 } from "@/lib/data";
+import { MAX_PLANNED_MIN } from "@/lib/sprints";
 import { SPRINT_KINDS, isInteger, isMinutes, isOneOf, isTextOrNull, isUuid } from "@/lib/validation";
-
-const MAX_PLANNED_MIN = 24 * 60;
 
 function isPlannedMin(value: unknown): value is number | null {
   return (
