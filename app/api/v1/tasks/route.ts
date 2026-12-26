@@ -1,12 +1,12 @@
 import { badRequest, getUserId, unauthorized } from "@/lib/api-auth";
-import { createTask, listTasks, type TaskRow } from "@/lib/data";
+import { createTask, listTasks, ownsProject, type TaskRow } from "@/lib/data";
 import { syncDueTask } from "@/lib/calendar-events";
 import {
   TASK_BUCKETS,
   TASK_ENERGIES,
   TASK_STATUSES,
   isDate,
-  isInteger,
+  isMinutes,
   isOneOf,
   isUuid,
 } from "@/lib/validation";
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   if (!userId) return unauthorized();
 
   const body = await request.json().catch(() => null);
-  if (!body?.title || typeof body.title !== "string") {
+  if (typeof body?.title !== "string" || !body.title.trim()) {
     return badRequest("title is required");
   }
   if (body.status !== undefined && !isOneOf(body.status, TASK_STATUSES)) {
@@ -52,8 +52,8 @@ export async function POST(request: Request) {
   if (body.due != null && !isDate(body.due)) {
     return badRequest("due must be YYYY-MM-DD");
   }
-  if (body.estimateMin != null && !isInteger(body.estimateMin)) {
-    return badRequest("estimateMin must be an integer");
+  if (body.estimateMin != null && !isMinutes(body.estimateMin)) {
+    return badRequest("estimateMin must be a whole number, zero or more");
   }
   if (body.projectId != null && !isUuid(body.projectId)) {
     return badRequest("projectId must be a UUID");
@@ -68,8 +68,12 @@ export async function POST(request: Request) {
     return badRequest("firstStep must be text");
   }
 
+  if (body.projectId != null && !(await ownsProject(userId, body.projectId))) {
+    return badRequest("projectId does not exist");
+  }
+
   const row = await createTask(userId, {
-    title: body.title,
+    title: body.title.trim(),
     notes: body.notes ?? null,
     projectId: body.projectId ?? null,
     bucket: body.bucket,

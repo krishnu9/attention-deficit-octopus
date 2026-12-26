@@ -88,12 +88,13 @@ The dashboard uses a session cookie instead.
 |---|---|---|
 | GET | `/api/v1/tasks` | `?status=inbox&energy=low&projectId=` |
 | POST | `/api/v1/tasks` | `{ title, bucket?, energy?, firstStep?, status?, due?, projectId? }` |
-| PATCH | `/api/v1/tasks/:id` | `{ status?, bucket?, energy?, actualMin? }` |
+| PATCH | `/api/v1/tasks/:id` | `{ title?, status?, bucket?, energy?, firstStep?, estimateMin?, actualMin?, due?, projectId? }` |
+| DELETE | `/api/v1/tasks/:id` | None |
 | GET | `/api/v1/daily` | `?date=YYYY-MM-DD` |
 | POST | `/api/v1/daily` | `{ date, brainDump?, highlightTaskId?, microCommitment?, microDone?, energy? }` |
 | GET | `/api/v1/sprints` | None |
 | POST | `/api/v1/sprints` | `{ taskId?, kind?: "focus" \| "break" }` |
-| PATCH | `/api/v1/sprints` | `{ id, focusRating?, notes? }` |
+| PATCH | `/api/v1/sprints` | `{ id, minutes?, focusRating?, notes? }` |
 | GET | `/api/v1/pick` | `?energy=low` |
 | GET | `/api/v1/summary` | `?week=YYYY-MM-DD` |
 | GET | `/api/v1/review` | `?week=YYYY-MM-DD` |
@@ -103,6 +104,11 @@ The dashboard uses a session cookie instead.
 | GET | `/api/v1/projects` | None |
 | POST | `/api/v1/projects` | `{ title, goalId? }` |
 | GET | `/api/v1/calendar/health` | None |
+
+`PATCH /api/v1/sprints` ends a running sprint.
+Send `minutes` to correct its length, for example when the timer was forgotten.
+You can send a rating or a correction after the sprint ends.
+A focus sprint adds its minutes to `actualMin` on its task.
 
 Example:
 

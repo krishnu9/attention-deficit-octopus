@@ -1,5 +1,5 @@
 import { deleteEvent, writeEvent } from "./calendar";
-import { getDaily, getTask, getUserSettings } from "./data";
+import { getDaily, getTask, getUserSettings, highlightDates } from "./data";
 import { localDateInZone } from "./time";
 
 const DEFAULT_TIMEZONE = "Asia/Kolkata";
@@ -101,6 +101,23 @@ export async function syncDueTask(
   } catch (error) {
     console.error("calendar: due sync failed", error);
   }
+}
+
+export async function removeDueEvent(userId: string, taskId: string) {
+  const { calendarId } = await settingsFor(userId);
+  if (!calendarId) return;
+  try {
+    await deleteEvent(calendarId, dueEventId(taskId));
+  } catch (error) {
+    console.error("calendar: due removal failed", error);
+  }
+}
+
+/** Dates from today on whose calendar highlight shows this task. */
+export async function upcomingHighlightDates(userId: string, taskId: string) {
+  const { calendarId, timeZone } = await settingsFor(userId);
+  if (!calendarId) return [];
+  return highlightDates(userId, taskId, localDateInZone(new Date(), timeZone));
 }
 
 export async function testCalendar(userId: string) {

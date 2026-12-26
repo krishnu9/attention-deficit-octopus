@@ -10,6 +10,7 @@ import {
 } from "drizzle-orm";
 import { getDb } from "./db";
 import { addDays, currentMonday, zonedMidnightToUtc } from "./time";
+import { maxSprintMinutes, resolveSprintEnd, sprintMinutes } from "./sprints";
 import { scoreTasks, summarizeWeek } from "./statistics";
 import {
   dailyPlans,
@@ -120,6 +121,42 @@ export async function updateTask(
   return row ?? null;
 }
 
+export async function deleteTask(userId: string, id: string) {
+  const [row] = await getDb()
+    .delete(tasks)
+    .where(and(eq(tasks.id, id), eq(tasks.userId, userId)))
+    .returning();
+  return row ?? null;
+}
+
+/** Dates from `from` onward whose highlight is this task. */
+export async function highlightDates(
+  userId: string,
+  taskId: string,
+  from: string,
+) {
+  const rows = await getDb()
+    .select({ date: dailyPlans.date })
+    .from(dailyPlans)
+    .where(
+      and(
+        eq(dailyPlans.userId, userId),
+        eq(dailyPlans.highlightTaskId, taskId),
+        gte(dailyPlans.date, from),
+      ),
+    );
+  return rows.map((row) => row.date);
+}
+
+export async function ownsProject(userId: string, id: string) {
+  const [row] = await getDb()
+    .select({ id: projects.id })
+    .from(projects)
+    .where(and(eq(projects.id, id), eq(projects.userId, userId)))
+    .limit(1);
+  return Boolean(row);
+}
+
 export async function getDaily(userId: string, date: string) {
   const db = getDb();
   const [existing] = await db
@@ -176,27 +213,54 @@ export async function startSprint(
   return row;
 }
 
-export async function stopSprint(
+/** Ends a running sprint, or corrects or rates one that already ended. */
+export async function updateSprint(
   userId: string,
   id: string,
-  input: { focusRating?: number | null; notes?: string | null },
+  input: {
+    minutes?: number;
+    focusRating?: number | null;
+    notes?: string | null;
+  },
 ) {
-  const [row] = await getDb()
-    .update(sprints)
-    .set({
-      endedAt: new Date(),
-      focusRating: input.focusRating ?? null,
-      notes: input.notes ?? null,
-    })
-    .where(
-      and(
-        eq(sprints.id, id),
-        eq(sprints.userId, userId),
-        isNull(sprints.endedAt),
-      ),
-    )
-    .returning();
-  return row ?? null;
+  return getDb().transaction(async (tx) => {
+    const [sprint] = await tx
+      .select()
+      .from(sprints)
+      .where(and(eq(sprints.id, id), eq(sprints.userId, userId)))
+      .for("update");
+    if (!sprint) return { error: "not found" as const };
+
+    const now = new Date();
+    const { minutes } = input;
+    if (
+      minutes !== undefined &&
+      minutes > maxSprintMinutes(sprint.startedAt, now)
+    ) {
+      return { error: "too long" as const };
+    }
+
+    const endedAt = resolveSprintEnd(sprint, minutes, now);
+    const [row] = await tx
+      .update(sprints)
+      .set({ endedAt, focusRating: input.focusRating, notes: input.notes })
+      .where(eq(sprints.id, id))
+      .returning();
+
+    // Add only the change, so a correction never counts the sprint twice.
+    const added =
+      sprintMinutes(sprint.startedAt, endedAt) -
+      sprintMinutes(sprint.startedAt, sprint.endedAt);
+    if (sprint.kind === "focus" && sprint.taskId && added !== 0) {
+      await tx
+        .update(tasks)
+        .set({
+          actualMin: sql`greatest(0, coalesce(${tasks.actualMin}, 0) + ${added}::int)`,
+        })
+        .where(and(eq(tasks.id, sprint.taskId), eq(tasks.userId, userId)));
+    }
+    return { row };
+  });
 }
 
 export async function activeSprint(userId: string) {
