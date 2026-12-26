@@ -1,12 +1,22 @@
-export const card =
-  "rounded-xl border border-border bg-card p-5";
+export const card = "rounded-2xl border border-border bg-card p-5 sm:p-6";
 export const input =
-  "w-full rounded-lg border border-border bg-bg px-3 py-2 text-base outline-none focus:border-accent focus-visible:outline-2 focus-visible:outline-accent sm:text-sm";
-export const btn =
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-fg px-4 py-2 text-sm font-medium text-bg transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 sm:min-h-0";
-export const btnGhost =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:border-fg/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40 sm:min-h-0";
-export const label = "text-xs font-medium uppercase tracking-wide text-muted";
+  "min-h-11 w-full min-w-0 rounded-xl border border-field bg-card px-3.5 py-2.5 text-base placeholder:text-muted focus-visible:border-accent focus-visible:outline-offset-0";
+/** Safari ignores padding on its own select, so this draws the arrow instead. */
+export const select = `${input} select-arrow appearance-none pr-10`;
+
+const control =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-semibold transition-colors disabled:opacity-50";
+export const btn = `${control} whitespace-nowrap bg-accent text-accent-fg hover:bg-ink hover:text-ink-fg`;
+export const btnGhost = `${control} border border-field bg-card hover:border-accent hover:bg-tint`;
+/** For the choices that should not compete with the main action. */
+export const btnQuiet = `${control} px-2.5! font-medium! text-muted underline decoration-field/50 underline-offset-4 hover:text-fg hover:decoration-current`;
+/** One option out of a few. Use with aria-pressed. */
+export const choice = `${btnGhost} aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-fg`;
+
+export const label = "text-sm font-semibold text-muted";
+export const pageTitle =
+  "font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl";
+export const sectionTitle = "font-display text-xl font-bold tracking-tight";
 
 export function Card({
   children,
@@ -70,13 +80,41 @@ export function LoadError({
   onRetry?: () => void;
 }) {
   return (
-    <p className="text-sm text-muted">
+    <p className="text-muted">
       {message}{" "}
       {onRetry ? (
-        <button type="button" className="text-accent underline" onClick={onRetry}>
+        <button type="button" className="font-semibold text-accent underline underline-offset-4" onClick={onRetry}>
           Retry
         </button>
       ) : null}
     </p>
+  );
+}
+
+export function ErrorText({ children }: { children: React.ReactNode }) {
+  return children ? (
+    <p role="alert" className="text-danger">
+      {children}
+    </p>
+  ) : null;
+}
+
+export function PageHeader({
+  title,
+  children,
+  hint,
+}: {
+  title: string;
+  children?: React.ReactNode;
+  hint?: React.ReactNode;
+}) {
+  return (
+    <header>
+      <div className="flex items-center gap-1">
+        <h1 className={pageTitle}>{title}</h1>
+        {hint}
+      </div>
+      {children ? <p className="mt-1 text-muted">{children}</p> : null}
+    </header>
   );
 }

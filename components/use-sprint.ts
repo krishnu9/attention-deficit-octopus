@@ -1,61 +1,95 @@
 "use client";
 
-import { useState } from "react";
-import useSWR, { useSWRConfig } from "swr";
+import { useEffect, useState } from "react";
+import useSWR, { mutate } from "swr";
 import { api, fetcher, type Sprint } from "@/lib/client";
+import { unlockChime } from "@/lib/chime";
 
-/** The focus sprint: running, or just ended and waiting for an optional rating. */
-export function useSprint() {
-  const { data, mutate } = useSWR<{ active: Sprint | null }>(
-    "/api/v1/sprints",
-    fetcher,
+const KEY = "/api/v1/sprints";
+
+function setActive(active: Sprint | null) {
+  return mutate(KEY, { active }, { revalidate: false });
+}
+
+function refreshTotals() {
+  return mutate(
+    (key) =>
+      typeof key === "string" &&
+      /^\/api\/v1\/(day|summary|tasks)\b/.test(key),
   );
-  const { mutate: mutateAll } = useSWRConfig();
-  const [ended, setEnded] = useState<Sprint | null>(null);
-  const active = data?.active ?? null;
+}
 
-  async function update(
-    id: string,
-    body: { minutes?: number; focusRating?: number },
-  ) {
-    const row = await api<Sprint>("/api/v1/sprints", {
+export async function startSprint(
+  kind: Sprint["kind"],
+  plannedMin: number,
+  taskId: string | null = null,
+) {
+  // Browsers only allow sound that a tap has set up.
+  unlockChime();
+  await setActive(
+    await api<Sprint>(KEY, {
+      method: "POST",
+      body: JSON.stringify({ kind, taskId, plannedMin }),
+    }),
+  );
+}
+
+export async function extendSprint(id: string, plannedMin: number) {
+  unlockChime();
+  await setActive(
+    await api<Sprint>(KEY, {
       method: "PATCH",
-      body: JSON.stringify({ id, ...body }),
-    });
-    // Sprint time also shows on the task and in the week.
-    mutateAll(
-      (key) =>
-        typeof key === "string" &&
-        (key.startsWith("/api/v1/tasks") || key.startsWith("/api/v1/summary")),
-    );
-    return row;
-  }
+      body: JSON.stringify({ id, plannedMin }),
+    }),
+  );
+}
 
-  return {
-    active,
-    ended,
-    async start(taskId: string | null) {
-      await api("/api/v1/sprints", {
-        method: "POST",
-        body: JSON.stringify({ kind: "focus", taskId }),
-      });
-      setEnded(null);
-      await mutate();
-    },
-    /** Ends the sprint now, or at `minutes` when the clock ran on. */
-    async stop(minutes?: number) {
-      if (!active) return;
-      setEnded(await update(active.id, { minutes }));
-      await mutate({ active: null }, false);
-    },
-    async correct(minutes: number) {
-      if (ended) setEnded(await update(ended.id, { minutes }));
-    },
-    async rate(focusRating: number) {
-      if (!ended) return;
-      await update(ended.id, { focusRating });
-      setEnded(null);
-    },
-    dismiss: () => setEnded(null),
-  };
+/** Ends the sprint now, or at `minutes` when the timer ran on by accident. */
+export async function endSprint(id: string, minutes?: number) {
+  const ended = await api<Sprint>(KEY, {
+    method: "PATCH",
+    body: JSON.stringify({ id, minutes }),
+  });
+  await setActive(null);
+  void refreshTotals();
+  return ended;
+}
+
+export async function correctSprint(id: string, minutes: number) {
+  const row = await api<Sprint>(KEY, {
+    method: "PATCH",
+    body: JSON.stringify({ id, minutes }),
+  });
+  void refreshTotals();
+  return row;
+}
+
+export function rateSprint(id: string, focusRating: number) {
+  return api(KEY, {
+    method: "PATCH",
+    body: JSON.stringify({ id, focusRating }),
+  });
+}
+
+export function useSprint() {
+  const { data } = useSWR<{ active: Sprint | null }>(KEY, fetcher);
+  return data?.active ?? null;
+}
+
+/** The time, ticking while `on` is true. Null before the first tick. */
+export function useNow(on: boolean) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    const tick = () => setNow(Date.now());
+    tick();
+    const timer = setInterval(tick, 500);
+    // Phones pause timers in the background, so catch up at once on return.
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [on]);
+  return now;
 }

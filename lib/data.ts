@@ -4,14 +4,21 @@ import {
   eq,
   gte,
   inArray,
+  isNotNull,
   isNull,
   lt,
+  lte,
   sql,
 } from "drizzle-orm";
 import { getDb } from "./db";
-import { addDays, currentMonday, zonedMidnightToUtc } from "./time";
+import {
+  addDays,
+  currentMonday,
+  localDateInZone,
+  zonedMidnightToUtc,
+} from "./time";
 import { maxSprintMinutes, resolveSprintEnd, sprintMinutes } from "./sprints";
-import { scoreTasks, summarizeWeek } from "./statistics";
+import { focusMinutes, scoreTasks, summarizeWeek } from "./statistics";
 import {
   dailyPlans,
   goals,
@@ -209,7 +216,11 @@ export async function upsertDaily(
 
 export async function startSprint(
   userId: string,
-  input: { taskId?: string | null; kind?: "focus" | "break" },
+  input: {
+    taskId?: string | null;
+    kind?: "focus" | "break";
+    plannedMin?: number | null;
+  },
 ) {
   if (await activeSprint(userId)) return null;
   const [row] = await getDb()
@@ -218,6 +229,7 @@ export async function startSprint(
       userId,
       taskId: input.taskId ?? null,
       kind: input.kind ?? "focus",
+      plannedMin: input.plannedMin ?? null,
     })
     .returning();
   return row;
@@ -273,6 +285,26 @@ export async function updateSprint(
   });
 }
 
+/** Changes the countdown of a running sprint without ending it. */
+export async function setSprintLength(
+  userId: string,
+  id: string,
+  plannedMin: number | null,
+) {
+  const [row] = await getDb()
+    .update(sprints)
+    .set({ plannedMin })
+    .where(
+      and(
+        eq(sprints.id, id),
+        eq(sprints.userId, userId),
+        isNull(sprints.endedAt),
+      ),
+    )
+    .returning();
+  return row ?? null;
+}
+
 export async function activeSprint(userId: string) {
   const [row] = await getDb()
     .select()
@@ -283,7 +315,82 @@ export async function activeSprint(userId: string) {
   return row ?? null;
 }
 
-export async function pickTask(userId: string, energy?: TaskEnergy) {
+/** How far back Today looks for something left unfinished. */
+const LOOKBACK_DAYS = 7;
+
+/** What happened on a day, and what earlier days left behind. Never writes. */
+export async function dayContext(
+  userId: string,
+  date: string,
+  zone?: string,
+) {
+  const db = getDb();
+  const timeZone =
+    zone ?? ((await getUserSettings(userId))?.timezone || DEFAULT_TIMEZONE);
+  const start = zonedMidnightToUtc(date, timeZone);
+  const end = zonedMidnightToUtc(addDays(date, 1), timeZone);
+
+  const tasksDone = await db
+    .select({ id: tasks.id, title: tasks.title })
+    .from(tasks)
+    .where(
+      and(
+        eq(tasks.userId, userId),
+        eq(tasks.status, "done"),
+        gte(tasks.completedAt, start),
+        lt(tasks.completedAt, end),
+      ),
+    )
+    .orderBy(tasks.completedAt);
+  const sessions = await db
+    .select()
+    .from(sprints)
+    .where(
+      and(
+        eq(sprints.userId, userId),
+        eq(sprints.kind, "focus"),
+        isNotNull(sprints.endedAt),
+        gte(sprints.startedAt, start),
+        lt(sprints.startedAt, end),
+      ),
+    );
+
+  const earlier = [
+    eq(dailyPlans.userId, userId),
+    gte(dailyPlans.date, addDays(date, -LOOKBACK_DAYS)),
+    lt(dailyPlans.date, date),
+  ];
+  // Only the latest highlight counts. Older ones were already replaced.
+  const [previous] = await db
+    .select({ date: dailyPlans.date, task: tasks })
+    .from(dailyPlans)
+    .innerJoin(tasks, eq(tasks.id, dailyPlans.highlightTaskId))
+    .where(and(...earlier, eq(tasks.userId, userId)))
+    .orderBy(desc(dailyPlans.date))
+    .limit(1);
+  const [dump] = await db
+    .select({ date: dailyPlans.date, text: dailyPlans.brainDump })
+    .from(dailyPlans)
+    .where(and(...earlier, sql`${dailyPlans.brainDump} ~ '[^[:space:]]'`))
+    .orderBy(desc(dailyPlans.date))
+    .limit(1);
+
+  const unfinished =
+    previous && ["inbox", "active"].includes(previous.task.status);
+  return {
+    date,
+    focusMinutes: focusMinutes(sessions),
+    tasksDone,
+    carryover: unfinished ? previous : null,
+    leftoverDump: dump ? { date: dump.date, text: dump.text ?? "" } : null,
+  };
+}
+
+export async function pickTask(
+  userId: string,
+  energy?: TaskEnergy,
+  exclude: string[] = [],
+) {
   const rows = await getDb()
     .select()
     .from(tasks)
@@ -293,8 +400,8 @@ export async function pickTask(userId: string, energy?: TaskEnergy) {
         inArray(tasks.status, ["inbox", "active"]),
       ),
     );
-  if (!rows.length) return null;
-  return scoreTasks(rows, energy)[0].task;
+  const left = rows.filter((row) => !exclude.includes(row.id));
+  return scoreTasks(left, energy)[0]?.task ?? null;
 }
 
 export async function weekSummary(userId: string, weekStart?: string) {
@@ -314,6 +421,8 @@ export async function weekSummary(userId: string, weekStart?: string) {
         eq(dailyPlans.userId, userId),
         gte(dailyPlans.date, startDate),
         lt(dailyPlans.date, endDate),
+        // Closing a day can plan tomorrow. That is not part of the week yet.
+        lte(dailyPlans.date, localDateInZone(new Date(), timeZone)),
       ),
     );
   const done = await db

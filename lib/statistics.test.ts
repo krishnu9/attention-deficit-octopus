@@ -2,6 +2,18 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { scoreTasks, summarizeWeek } from "./statistics";
 
+const plan = (over: Partial<Parameters<typeof summarizeWeek>[1][number]>) => ({
+  date: "2026-11-09",
+  highlightTaskId: null,
+  microCommitment: null,
+  microDone: false,
+  brainDump: null,
+  energy: null,
+  whatHelped: null,
+  closedAt: null,
+  ...over,
+});
+
 test("due must beats a future could", () => {
   const now = new Date("2026-11-11T12:00:00.000Z");
   const tasks = [
@@ -45,8 +57,8 @@ test("matching energy adds weight", () => {
 
 test("summary ignores break sprints and counts finished highlights", () => {
   const plans = [
-    { highlightTaskId: "t1", microDone: true },
-    { highlightTaskId: "t2", microDone: false },
+    plan({ highlightTaskId: "t1", microDone: true }),
+    plan({ highlightTaskId: "t2" }),
   ];
   const done = [
     { id: "t1", bucket: "must" as const, estimateMin: 10, actualMin: 20 },
@@ -77,4 +89,28 @@ test("summary ignores break sprints and counts finished highlights", () => {
   assert.equal(summary.estimateMin, 15);
   assert.equal(summary.actualMin, 25);
   assert.equal(summary.urgentShare, 0.5);
+});
+
+test("a low-energy day avoids a high-energy task", () => {
+  const base = { due: null, estimateMin: null, firstStep: null };
+  const tasks = [
+    { ...base, bucket: "must" as const, energy: "high" as const },
+    { ...base, bucket: "could" as const, energy: "med" as const },
+  ];
+  assert.equal(scoreTasks(tasks, "low")[0].task.energy, "med");
+  assert.equal(scoreTasks(tasks)[0].task.energy, "high");
+});
+
+test("an opened but empty day is not tracked", () => {
+  const plans = [
+    plan({ brainDump: "  " }),
+    plan({ date: "2026-11-11", whatHelped: "Music", closedAt: new Date() }),
+    plan({ date: "2026-11-10", energy: "low", whatHelped: " Short timer " }),
+  ];
+  const summary = summarizeWeek("2026-11-09", plans, [], [], []);
+  assert.equal(summary.daysTracked, 2);
+  assert.deepEqual(summary.helped, [
+    { date: "2026-11-10", text: "Short timer" },
+    { date: "2026-11-11", text: "Music" },
+  ]);
 });

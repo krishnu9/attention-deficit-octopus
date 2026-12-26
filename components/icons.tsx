@@ -30,12 +30,28 @@ const paths = {
       <circle cx="8" cy="17" r="2" />
     </>
   ),
+  check: <path d="m6 12.5 4 4 8-9" />,
+  chevron: <path d="m6 9.5 6 6 6-6" />,
+  back: <path d="m14.5 6-6 6 6 6" />,
+  forward: <path d="m9.5 6 6 6-6 6" />,
   close: <path d="m6 6 12 12M18 6 6 18" />,
   plus: <path d="M12 5v14M5 12h14" />,
   signout: (
     <>
       <path d="M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3" />
       <path d="M10 8l4 4-4 4M14 12H4" />
+    </>
+  ),
+  sound: (
+    <>
+      <path d="M4 10v4h3.5L12 18V6L7.5 10H4Z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+    </>
+  ),
+  mute: (
+    <>
+      <path d="M4 10v4h3.5L12 18V6L7.5 10H4Z" />
+      <path d="m16 10 4 4M20 10l-4 4" />
     </>
   ),
   clock: (
@@ -60,7 +76,7 @@ export function Icon({
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

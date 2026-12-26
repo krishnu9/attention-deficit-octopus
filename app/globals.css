@@ -1,28 +1,62 @@
 @import "tailwindcss";
 
+/*
+ * Inky changes colour the way an octopus does. The hue follows the energy level
+ * the person set for the day. Lightness never changes, so contrast holds for all.
+ * Before an energy is set, --hue is the resting sea green.
+ */
 :root {
   color-scheme: light;
-  --bg: #f6f7f9;
-  --fg: #0f1115;
-  --card: #ffffff;
-  --border: #dfe3e8;
-  --accent: #2563eb;
-  --accent-fg: #ffffff;
-  --muted: #5f6875;
-  --danger: #b42318;
+  --hue: 190;
+}
+
+/*
+ * Colours resolve where they are declared, so .energy declares them again to
+ * preview another hue.
+ */
+:root,
+.energy {
+  --bg: oklch(0.965 0.014 var(--hue));
+  --fg: oklch(0.25 0.05 275);
+  --card: oklch(0.995 0.004 var(--hue));
+  --tint: oklch(0.915 0.045 var(--hue));
+  --border: oklch(0.87 0.024 var(--hue));
+  --field: oklch(0.6 0.04 var(--hue));
+  --accent: oklch(0.46 0.115 var(--hue));
+  --accent-fg: oklch(0.99 0.005 var(--hue));
+  --muted: oklch(0.46 0.035 275);
+  --danger: oklch(0.5 0.18 27);
+  --ink: oklch(0.34 0.09 var(--hue));
+  --ink-fg: oklch(0.97 0.015 var(--hue));
+}
+
+:root[data-energy="low"] {
+  --hue: 295;
+}
+
+:root[data-energy="high"] {
+  --hue: 38;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #0b0d10;
-    --fg: #eceef2;
-    --card: #131619;
-    --border: #242a31;
-    --accent: #6d9bff;
-    --accent-fg: #0b0d10;
-    --muted: #9aa3af;
-    --danger: #ff6b5e;
+  }
+
+  :root,
+  .energy {
+    --bg: oklch(0.19 0.02 var(--hue));
+    --fg: oklch(0.94 0.01 var(--hue));
+    --card: oklch(0.235 0.022 var(--hue));
+    --tint: oklch(0.285 0.045 var(--hue));
+    --border: oklch(0.35 0.028 var(--hue));
+    --field: oklch(0.56 0.04 var(--hue));
+    --accent: oklch(0.8 0.1 var(--hue));
+    --accent-fg: oklch(0.2 0.04 var(--hue));
+    --muted: oklch(0.75 0.022 var(--hue));
+    --danger: oklch(0.75 0.14 25);
+    --ink: oklch(0.44 0.095 var(--hue));
+    --ink-fg: oklch(0.98 0.01 var(--hue));
   }
 }
 
@@ -30,19 +64,24 @@
   --color-bg: var(--bg);
   --color-fg: var(--fg);
   --color-card: var(--card);
+  --color-tint: var(--tint);
   --color-border: var(--border);
+  --color-field: var(--field);
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-muted: var(--muted);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-ink-fg: var(--ink-fg);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-title), var(--font-body), system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   caret-color: var(--accent);
   /* Keeps content clear of the notch when a phone is held sideways. */
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
@@ -55,8 +94,79 @@ textarea {
   font: inherit;
 }
 
-::selection {
-  background: var(--fg);
-  color: var(--bg);
+button:not(:disabled),
+summary {
+  cursor: pointer;
 }
 
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.select-arrow {
+  /* This grey is visible on both the light and the dark field. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8494' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.75rem center;
+  background-repeat: no-repeat;
+  background-size: 1.25rem;
+}
+
+dialog {
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: var(--bg);
+}
+
+/* The page behind a full-screen view must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/*
+ * The ink in the countdown. The mask gives it a wavy surface, so text
+ * drawn in the same place on both layers stays readable above and below the line.
+ * --drained goes from 0 (full) to 1 (empty).
+ */
+.ink-layer {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 6C20 0 40 0 60 6s40 6 60 0v6H0Z'/%3E%3C/svg%3E");
+  -webkit-mask-image: var(--wave), linear-gradient(#000 0 0);
+  mask-image: var(--wave), linear-gradient(#000 0 0);
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-repeat: repeat-x, no-repeat;
+  /* A percentage position leaves out the image's own 12px, so add it back. */
+  --surface: calc(var(--drained) * 100% + var(--drained) * 12px - 11px);
+  --depth: calc(100% - var(--drained) * 100%);
+  -webkit-mask-size: 120px 12px, 100% var(--depth);
+  mask-size: 120px 12px, 100% var(--depth);
+  -webkit-mask-position: 0 var(--surface), 0 100%;
+  mask-position: 0 var(--surface), 0 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    transition: --hue 600ms ease;
+  }
+
+  .ink-layer {
+    transition:
+      mask-position 1s linear,
+      mask-size 1s linear,
+      -webkit-mask-position 1s linear,
+      -webkit-mask-size 1s linear;
+  }
+}
+
+/* Registered, so the browser can move between two hues. */
+@property --hue {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 190;
+}

@@ -1,19 +1,23 @@
 export const hints = {
   energy:
-    "How much fuel you have. Pick-for-me uses it to suggest a task that fits.",
+    "How much fuel you have. Suggestions fit it, and Inky changes colour to match.",
   brainDump:
-    "A scratchpad for everything in your head. Not a task list — just get it out.",
+    "A scratchpad for everything in your head. Sort it later: turn a line into a task, or let it go.",
   highlight: "The one task that makes today count. Not the whole list.",
   pickForMe:
-    "Scores your open tasks by importance, energy, due date, and size, then picks one.",
+    "Picked from your open tasks by importance, energy, due date, and size.",
   micro:
     "A 2-minute action toward a habit. Small enough that starting is easy.",
   sprint:
-    "A flexible focus timer. Stop whenever you like. The time is added to the task.",
-  overwhelm: "Hides everything except your one highlight and the timer.",
+    "A countdown you can see. Stop early or add time. Focus time is added to the task.",
+  firstStep:
+    "So small that starting is easy. Shrink it until it feels almost silly.",
+  overwhelm:
+    "Hides everything except your one thing. It stays on until you turn it off.",
   inbox: "Capture first, decide later. Nothing here needs a decision yet.",
   bucket: "Must, should, could: importance, not urgency.",
-  activate: "Moves it into the pool that Today can pick from.",
+  activate:
+    "Tasks you have decided on. Today suggests from these and from new ones.",
   someday: "Parks it without deleting it.",
   weekHighlights: "Days you set a highlight and completed it.",
   weekMicro: "2-minute commitments you finished.",

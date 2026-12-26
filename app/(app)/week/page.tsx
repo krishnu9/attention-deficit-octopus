@@ -9,187 +9,243 @@ import {
   type Review,
   type Summary,
 } from "@/lib/client";
-import { Card, BusyButton, LoadError, Skeleton, input, label } from "@/components/ui";
-import { Hint } from "@/components/hint";
+import { duration } from "@/lib/countdown";
 import type { HintKey } from "@/lib/hints";
+import { addDays } from "@/lib/time";
+import { Hint } from "@/components/hint";
+import { Icon } from "@/components/icons";
+import {
+  BusyButton,
+  ErrorText,
+  LoadError,
+  PageHeader,
+  Skeleton,
+  btnGhost,
+  card,
+  input,
+  label,
+  sectionTitle,
+} from "@/components/ui";
 import { useBusy } from "@/components/use-busy";
+import { dateWords } from "@/components/use-today";
 
-function Stat({
-  name,
-  value,
-  hint,
-  hintKey,
-}: {
-  name: string;
-  value: string;
-  hint?: string;
-  hintKey?: HintKey;
-}) {
-  return (
-    <div className="rounded-xl border border-border p-3">
-      <p className={`text-xs uppercase tracking-wide text-muted flex items-center`}>
-        {name}
-        {hintKey ? <Hint k={hintKey} /> : null}
-      </p>
-      <p className="mt-1 text-xl font-semibold">{value}</p>
-      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
-    </div>
-  );
-}
+const short = { month: "short", day: "numeric" } as const;
+
+const questions = [
+  ["wentWell", "What went well?"],
+  ["didntGoWell", "What got in the way?"],
+  ["nextFocus", "One thing to focus on next week"],
+] as const;
 
 export default function WeekPage() {
+  const [thisWeek, setThisWeek] = useState("");
   const [week, setWeek] = useState("");
   useEffect(() => {
     // Deferred so prerender never evaluates new Date().
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    /* eslint-disable react-hooks/set-state-in-effect */
+    setThisWeek(currentMonday());
     setWeek(currentMonday());
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
   const {
     data: summary,
-    isLoading,
     error,
     mutate: retrySummary,
-  } = useSWR<Summary>(
-    week ? `/api/v1/summary?week=${week}` : null,
-    fetcher,
-  );
+  } = useSWR<Summary>(week ? `/api/v1/summary?week=${week}` : null, fetcher);
   const { data: review, mutate: mutateReview } = useSWR<Review | null>(
     week ? `/api/v1/review?week=${week}` : null,
     fetcher,
   );
   const { busy, error: actionError, run } = useBusy();
+  const [saved, setSaved] = useState("");
+
+  function move(days: number) {
+    setSaved("");
+    setWeek(addDays(week, days));
+  }
 
   async function saveReview(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    setSaved("");
     await run("review", async () => {
       await api("/api/v1/review", {
         method: "POST",
         body: JSON.stringify({
           weekStart: week,
-          wentWell: form.get("wentWell"),
-          didntGoWell: form.get("didntGoWell"),
-          nextFocus: form.get("nextFocus"),
+          ...Object.fromEntries(questions.map(([key]) => [key, form.get(key)])),
         }),
       });
-      mutateReview();
+      await mutateReview();
+      setSaved("Saved.");
     });
   }
+
   return (
-    <div className="space-y-4">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Week</h1>
-          <p className="text-sm text-muted">Where did the time actually go?</p>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <PageHeader title="Week">Where did the time actually go?</PageHeader>
+        <div className="flex items-center gap-2">
+          <button
+            className={`${btnGhost} px-2.5!`}
+            aria-label="Previous week"
+            disabled={!week}
+            onClick={() => move(-7)}
+          >
+            <Icon name="back" className="h-5 w-5" />
+          </button>
+          <p
+            aria-live="polite"
+            className="min-w-36 text-center font-semibold tabular-nums"
+          >
+            {week
+              ? `${dateWords(week, short)} – ${dateWords(addDays(week, 6), short)}`
+              : ""}
+          </p>
+          <button
+            className={`${btnGhost} px-2.5!`}
+            aria-label="Next week"
+            disabled={!week || week >= thisWeek}
+            onClick={() => move(7)}
+          >
+            <Icon name="forward" className="h-5 w-5" />
+          </button>
         </div>
-        <input
-          type="date"
-          value={week}
-          onChange={(event) => setWeek(event.target.value)}
-          className={`${input} w-auto`}
-        />
-      </header>
+      </div>
 
       {error ? (
-        <LoadError message="Could not load this week." onRetry={() => retrySummary()} />
+        <LoadError
+          message="Could not load this week."
+          onRetry={() => retrySummary()}
+        />
       ) : null}
 
-      {actionError ? (
-        <p role="alert" className="text-sm text-danger">
-          {actionError}
-        </p>
-      ) : null}
-
-      {isLoading ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-busy="true">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <Skeleton key={index} className="h-[74px] w-full" />
-          ))}
-        </div>
-      ) : summary ? (
+      {summary ? (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <Stat
-              name="Highlights"
-              value={`${summary.highlightsDone}/${summary.highlightsSet}`}
-              hint={`${summary.daysTracked} days tracked`}
-              hintKey="weekHighlights"
+          <dl className="grid gap-x-8 gap-y-6 rounded-3xl bg-tint p-6 sm:grid-cols-2 sm:p-8">
+            <Fact
+              value={duration(summary.sprintMinutes)}
+              name={`of focus, in ${summary.sprints} ${summary.sprints === 1 ? "timer" : "timers"}`}
+              hint="weekFocus"
             />
-            <Stat
-              name="Micro"
-              value={`${summary.microDone}`}
-              hint="2-min commitments done"
-              hintKey="weekMicro"
+            <Fact
+              value={String(summary.highlightsDone)}
+              name={`of ${summary.highlightsSet} highlights done`}
+              hint="weekHighlights"
             />
-            <Stat name="Tasks done" value={`${summary.tasksDone}`} />
-            <Stat
-              name="Focus time"
-              value={`${summary.sprintMinutes}m`}
-              hint={`${summary.sprints} sprints`}
-              hintKey="weekFocus"
+            <Fact
+              value={String(summary.tasksDone)}
+              name={summary.tasksDone === 1 ? "task done" : "tasks done"}
             />
-            <Stat
-              name="Urgent share"
-              value={`${Math.round(summary.urgentShare * 100)}%`}
-              hint="must-do tasks"
-              hintKey="weekUrgent"
+            <Fact
+              value={String(summary.microDone)}
+              name={summary.microDone === 1 ? "two-minute habit" : "two-minute habits"}
+              hint="weekMicro"
             />
-            <Stat
-              name="Estimate → actual"
-              value={`${summary.estimateMin} → ${summary.actualMin}m`}
-              hint="time calibration"
-              hintKey="weekEstimate"
-            />
-          </div>
+          </dl>
 
-          {summary.urgentShare > 0.6 && summary.tasksDone > 0 ? (
-            <Card>
-              <p className="text-sm">
-                Heads up — most of this week went to urgent tasks. Block one
-                small slot for something that matters to you.
-              </p>
-            </Card>
-          ) : null}
+          <div className="grid items-start gap-5 md:grid-cols-2">
+            <section className={card}>
+              <h2 className={sectionTitle}>What helped</h2>
+              {summary.helped.length ? (
+                <ul className="mt-2 divide-y divide-border">
+                  {summary.helped.map((entry) => (
+                    <li key={entry.date} className="flex gap-4 py-2.5">
+                      <span className="w-10 shrink-0 text-muted">
+                        {dateWords(entry.date, { weekday: "short" })}
+                      </span>
+                      <span className="min-w-0 break-words">{entry.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-muted">
+                  Close a day on Today, and what helped shows up here.
+                </p>
+              )}
+            </section>
+
+            <section className={card}>
+              <h2 className={sectionTitle}>Good to know</h2>
+              <div className="mt-2 space-y-3">
+                <p>
+                  {summary.estimateMin && summary.actualMin
+                    ? `You guessed ${duration(summary.estimateMin)} for finished tasks and spent ${duration(summary.actualMin)}.`
+                    : "Add a guess in minutes to a task, and compare it here with the time it took."}
+                  <Hint k="weekEstimate" />
+                </p>
+                {summary.urgentShare ? (
+                  <p>
+                    {Math.round(summary.urgentShare * 100)}% of what you
+                    finished was a must.
+                    {summary.urgentShare > 0.6
+                      ? " Try keeping one small slot for something you want to do."
+                      : ""}
+                    <Hint k="weekUrgent" />
+                  </p>
+                ) : null}
+              </div>
+            </section>
+          </div>
         </>
       ) : error ? null : (
-        <p className="text-sm text-muted">No data for this week yet.</p>
+        <Skeleton className="h-64 w-full rounded-3xl!" />
       )}
 
-      <Card>
-        <p className={`${label} flex items-center`}>
-          Weekly review <Hint k="review" />
-        </p>
+      <section className={card}>
+        <h2 className={`${sectionTitle} flex items-center`}>
+          Look back <Hint k="review" />
+        </h2>
         <form
           key={`${week}-${review?.id ?? "new"}`}
           onSubmit={saveReview}
-          className="mt-3 space-y-3"
+          onChange={() => setSaved("")}
+          className="mt-3 space-y-4"
         >
-          <textarea
-            name="wentWell"
-            rows={2}
-            defaultValue={review?.wentWell ?? ""}
-            placeholder="What went well?"
-            className={`${input} resize-y`}
-          />
-          <textarea
-            name="didntGoWell"
-            rows={2}
-            defaultValue={review?.didntGoWell ?? ""}
-            placeholder="What got in the way?"
-            className={`${input} resize-y`}
-          />
-          <textarea
-            name="nextFocus"
-            rows={2}
-            defaultValue={review?.nextFocus ?? ""}
-            placeholder="One thing to focus on next week"
-            className={`${input} resize-y`}
-          />
-          <BusyButton busy={busy === "review"} type="submit">
-            {busy === "review" ? "Saving" : "Save review"}
-          </BusyButton>
+          {questions.map(([key, question]) => (
+            <label key={key} className="block space-y-1">
+              <span className={label}>{question}</span>
+              <textarea
+                name={key}
+                rows={2}
+                defaultValue={review?.[key] ?? ""}
+                className={`${input} resize-y`}
+              />
+            </label>
+          ))}
+          <div className="flex items-center gap-3">
+            <BusyButton busy={busy === "review"} disabled={!week} type="submit">
+              Save
+            </BusyButton>
+            <span role="status" className="text-muted">
+              {saved}
+            </span>
+          </div>
+          <ErrorText>{actionError}</ErrorText>
         </form>
-      </Card>
+      </section>
+    </div>
+  );
+}
+
+function Fact({
+  value,
+  name,
+  hint,
+}: {
+  value: string;
+  name: string;
+  hint?: HintKey;
+}) {
+  return (
+    <div className="flex flex-col-reverse justify-end">
+      <dt className="flex items-center">
+        {name}
+        {hint ? <Hint k={hint} /> : null}
+      </dt>
+      <dd className="font-display text-4xl font-bold tracking-tight">
+        {value}
+      </dd>
     </div>
   );
 }

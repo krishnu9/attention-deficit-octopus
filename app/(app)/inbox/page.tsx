@@ -3,19 +3,21 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { fetcher, type Project, type Task } from "@/lib/client";
-import {
-  Card,
-  LoadError,
-  Skeleton,
-  btn,
-  btnGhost,
-  input,
-  label,
-} from "@/components/ui";
-import { Hint } from "@/components/hint";
 import { CaptureForm } from "@/components/capture-form";
-import { SavedInput, toMinutes } from "@/components/saved-input";
-import { TaskDetails, TaskFields } from "@/components/task-editor";
+import { Hint } from "@/components/hint";
+import { Icon } from "@/components/icons";
+import { Octopus } from "@/components/octopus";
+import { TaskEditor } from "@/components/task-editor";
+import {
+  ErrorText,
+  LoadError,
+  PageHeader,
+  Skeleton,
+  btnGhost,
+  btnQuiet,
+  card,
+  sectionTitle,
+} from "@/components/ui";
 import { usePendingCaptures } from "@/components/use-offline";
 import { useTasks } from "@/components/use-tasks";
 
@@ -40,53 +42,63 @@ export default function InboxPage() {
   }
 
   async function undoComplete(task: Task) {
-    if (await save(task.id, { status: "active" })) setCompleted(null);
+    if (await save(task.id, { status: task.status })) setCompleted(null);
   }
 
-  function editButton(task: Task) {
-    const isOpen = editing === task.id;
-    return (
-      <button
-        type="button"
-        className={btnGhost}
-        aria-expanded={isOpen}
-        aria-label={`${isOpen ? "Close" : "Edit"} ${task.title}`}
-        onClick={() => setEditing(isOpen ? null : task.id)}
-      >
-        {isOpen ? "Close" : "Edit"}
-      </button>
-    );
-  }
+  const rows = (tasks: Task[], actions: (task: Task) => React.ReactNode) => (
+    <ul className="mt-2 divide-y divide-border">
+      {tasks.map((task) => (
+        <TaskRow
+          key={task.id}
+          task={task}
+          open={editing === task.id}
+          onToggle={() => setEditing(editing === task.id ? null : task.id)}
+          onComplete={() => complete(task)}
+          onSave={save}
+          onDelete={remove}
+        >
+          {actions(task)}
+        </TaskRow>
+      ))}
+    </ul>
+  );
+
+  const move = (task: Task, status: Task["status"], name: string) => (
+    <button
+      type="button"
+      className={status === "active" ? btnGhost : btnQuiet}
+      aria-label={`${name}: ${task.title}`}
+      onClick={() => save(task.id, { status })}
+    >
+      {name}
+    </button>
+  );
+
+  const empty =
+    !isLoading && !loadError && !inbox.length && !active.length;
 
   return (
-    <div className="space-y-4">
-      <header>
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-semibold">Inbox</h1>
-          <Hint k="inbox" />
-        </div>
-        <p className="text-sm text-muted">Capture first. Decide later.</p>
-      </header>
+    <div className="space-y-5">
+      <PageHeader title="Inbox" hint={<Hint k="inbox" />}>
+        Catch it now. Decide later.
+      </PageHeader>
+
+      <CaptureForm />
 
       {loadError ? (
         <LoadError message="Could not load tasks." onRetry={refresh} />
       ) : null}
-
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
+      <ErrorText>{error}</ErrorText>
 
       {completed ? (
         <div
           role="status"
-          className="flex items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm"
+          className="flex items-center justify-between gap-3 rounded-xl bg-tint py-1.5 pl-4 pr-1.5"
         >
           <span className="min-w-0 break-words">Done: {completed.title}</span>
           <button
             type="button"
-            className={btnGhost}
+            className={btnQuiet}
             onClick={() => undoComplete(completed)}
           >
             Undo
@@ -94,179 +106,130 @@ export default function InboxPage() {
         </div>
       ) : null}
 
-      <CaptureForm />
-
       {pending.length > 0 ? (
-        <Card>
-          <p className={label}>Saved on this device</p>
-          <ul className="mt-2 space-y-2 text-sm">
+        <section className={card}>
+          <h2 className={sectionTitle}>Saved on this device</h2>
+          <ul className="mt-2 space-y-2">
             {pending.map((item) => (
               <li key={item.id}>{item.title}</li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-muted">
+          <p className="mt-2 text-sm text-muted">
             These go to your inbox when you are back online.
           </p>
-        </Card>
+        </section>
       ) : null}
 
-      <Card>
-        <p className={`${label} flex items-center`}>
-          Need to decide · {inbox.length} <Hint k="bucket" />
-        </p>
-        <div className="mt-3 space-y-3" aria-busy={isLoading}>
-          {isLoading ? (
+      {isLoading ? (
+        <div className="space-y-3" aria-busy="true">
+          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </div>
+      ) : null}
+
+      {empty ? (
+        <section className="flex flex-col items-center gap-3 py-12 text-center">
+          <Octopus mood="happy" className="h-20 w-20" />
+          <p className="text-lg text-muted">
+            Nothing waiting. Write down whatever pops up.
+          </p>
+        </section>
+      ) : null}
+
+      {inbox.length ? (
+        <section className={card}>
+          <h2 className={sectionTitle}>New</h2>
+          {rows(inbox, (task) => (
             <>
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
+              {move(task, "active", "I'll do this")}
+              {move(task, "someday", "Someday")}
             </>
-          ) : null}
-          {inbox.map((task) => (
-            <div
-              key={task.id}
-              className="space-y-3 rounded-xl border border-border p-3"
-            >
-              <div>
-                <p className="break-words font-medium">{task.title}</p>
-                <TaskMeta task={task} />
-              </div>
-              <TaskFields task={task} onSave={save} />
-              {editing === task.id ? (
-                <TaskDetails task={task} onSave={save} onDelete={remove} />
-              ) : null}
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className={btn}
-                  onClick={() => save(task.id, { status: "active" })}
-                >
-                  Activate
-                </button>
-                <button
-                  type="button"
-                  className={btnGhost}
-                  onClick={() => save(task.id, { status: "someday" })}
-                >
-                  Someday
-                </button>
-                {editButton(task)}
-              </div>
-            </div>
           ))}
-          {!isLoading && !loadError && inbox.length === 0 ? (
-            <p className="text-sm text-muted">Inbox zero. Nice.</p>
-          ) : null}
-        </div>
-      </Card>
+        </section>
+      ) : null}
 
-      <Card>
-        <p className={`${label} flex items-center`}>
-          Active · {active.length} <Hint k="activate" />
-        </p>
-        <div className="mt-2 space-y-3" aria-busy={isLoading}>
-          {isLoading ? <Skeleton className="h-10 w-full" /> : null}
-          {active.map((task) => (
-            <div
-              key={task.id}
-              className="flex items-start gap-1 text-sm sm:gap-3"
-            >
-              <label className="-ml-3 grid h-11 w-11 shrink-0 place-items-center sm:ml-0 sm:mt-1 sm:h-auto sm:w-auto">
-                <input
-                  type="checkbox"
-                  className="h-5 w-5 sm:h-3.5 sm:w-3.5"
-                  checked={false}
-                  onChange={() => complete(task)}
-                  aria-label={`Complete ${task.title}`}
-                />
-              </label>
-              <div className="min-w-0 flex-1 space-y-2">
-                <div className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1 max-sm:pt-3">
-                    <p className="break-words font-medium">{task.title}</p>
-                    <TaskMeta task={task} />
-                  </div>
-                  {editButton(task)}
-                </div>
-                {editing === task.id ? (
-                  <>
-                    <TaskFields task={task} onSave={save} />
-                    <label className="block">
-                      <span className={label}>Actual minutes</span>
-                      <SavedInput
-                        type="number"
-                        min={0}
-                        value={String(task.actualMin ?? "")}
-                        onSave={(text) =>
-                          save(task.id, { actualMin: toMinutes(text) })
-                        }
-                        placeholder="Focus sprints add to this"
-                        className={`${input} mt-1`}
-                      />
-                    </label>
-                    <TaskDetails task={task} onSave={save} onDelete={remove} />
-                  </>
-                ) : (
-                  <div className="flex items-center gap-1">
-                    <span aria-hidden="true" className="text-xs text-muted">
-                      ↳
-                    </span>
-                    <SavedInput
-                      value={task.firstStep ?? ""}
-                      onSave={(firstStep) => save(task.id, { firstStep })}
-                      placeholder="Next step"
-                      aria-label={`First step for ${task.title}`}
-                      className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 py-2 text-muted outline-none max-sm:text-base! sm:py-0.5 sm:text-xs transition-colors hover:border-border focus:border-accent focus:bg-card focus:text-fg focus-visible:outline-2 focus-visible:outline-accent"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-          {!isLoading && !loadError && active.length === 0 ? (
-            <p className="text-sm text-muted">Nothing active.</p>
-          ) : null}
-        </div>
-      </Card>
+      {active.length ? (
+        <section className={card}>
+          <h2 className={`${sectionTitle} flex items-center`}>
+            Ready <Hint k="activate" />
+          </h2>
+          {rows(active, () => null)}
+        </section>
+      ) : null}
 
-      <Card>
-        <p className={`${label} flex items-center`}>
-          Someday · {someday.length} <Hint k="someday" />
-        </p>
-        <div className="mt-2 space-y-3">
-          {someday.map((task) => (
-            <div key={task.id} className="space-y-2 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="min-w-0 flex-1">
-                  <p className="break-words">{task.title}</p>
-                  <TaskMeta task={task} />
-                </div>
-                <button
-                  type="button"
-                  className={btnGhost}
-                  onClick={() => save(task.id, { status: "inbox" })}
-                >
-                  Bring back
-                </button>
-                {editButton(task)}
-              </div>
-              {editing === task.id ? (
-                <>
-                  <TaskFields task={task} onSave={save} />
-                  <TaskDetails task={task} onSave={save} onDelete={remove} />
-                </>
-              ) : null}
-            </div>
-          ))}
-          {someday.length === 0 ? (
-            <p className="text-sm text-muted">Nothing parked.</p>
-          ) : null}
-        </div>
-      </Card>
+      {someday.length ? (
+        <details className={card}>
+          <summary className={sectionTitle}>Someday</summary>
+          <p className="mt-1 text-muted">
+            Parked here so you don&apos;t have to hold on to it.
+          </p>
+          {rows(someday, (task) => move(task, "inbox", "Bring back"))}
+        </details>
+      ) : null}
     </div>
   );
 }
 
-/** Due date, project, and time spent, when a task has them. */
+function TaskRow({
+  task,
+  open,
+  children,
+  onToggle,
+  onComplete,
+  onSave,
+  onDelete,
+}: {
+  task: Task;
+  open: boolean;
+  children: React.ReactNode;
+  onToggle: () => void;
+  onComplete: () => void;
+  onSave: (id: string, patch: Partial<Task>) => Promise<boolean>;
+  onDelete: (id: string) => void;
+}) {
+  return (
+    <li className="py-2">
+      <div className="flex flex-wrap items-center gap-x-1">
+        <button
+          type="button"
+          onClick={onComplete}
+          aria-label={`Complete ${task.title}`}
+          className="group -ml-2.5 grid h-11 w-11 shrink-0 place-items-center self-start rounded-full"
+        >
+          <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-field text-transparent transition-colors group-hover:border-accent group-hover:text-accent">
+            <Icon name="check" className="h-4 w-4" />
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={`${open ? "Close" : "Edit"} ${task.title}`}
+          className="flex min-h-11 min-w-48 flex-1 items-center gap-2 rounded-xl py-1.5 text-left"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block break-words text-lg font-medium leading-snug">
+              {task.title}
+            </span>
+            <TaskMeta task={task} />
+          </span>
+          <Icon
+            name="chevron"
+            className={`h-5 w-5 shrink-0 text-muted ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+        <span className="flex max-sm:w-full max-sm:pl-8.5">{children}</span>
+      </div>
+      {open ? (
+        <div className="py-4 sm:pl-8.5">
+          <TaskEditor task={task} onSave={onSave} onDelete={onDelete} />
+        </div>
+      ) : null}
+    </li>
+  );
+}
+
+/** First step, due date, project, and time spent, when a task has them. */
 function TaskMeta({ task }: { task: Task }) {
   const { data: projects = [] } = useSWR<Project[]>(
     "/api/v1/projects",
@@ -274,6 +237,7 @@ function TaskMeta({ task }: { task: Task }) {
   );
   const project = projects.find((item) => item.id === task.projectId);
   const parts = [
+    task.firstStep ? `Starts with: ${task.firstStep}` : null,
     task.due
       ? `Due ${new Date(`${task.due}T00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
       : null,
@@ -281,5 +245,9 @@ function TaskMeta({ task }: { task: Task }) {
     task.actualMin ? `${task.actualMin} min spent` : null,
   ].filter(Boolean);
   if (!parts.length) return null;
-  return <p className="text-xs text-muted">{parts.join(" · ")}</p>;
+  return (
+    <span className="block break-words text-sm text-muted">
+      {parts.join(" · ")}
+    </span>
+  );
 }

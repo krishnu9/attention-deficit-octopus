@@ -18,13 +18,24 @@ You can connect Google Calendar for reminders.
 
 | Screen | Purpose |
 |---|---|
-| **Today** | Energy, `Brain dump`, one highlight, one 2-minute commitment, focus sprint, and overwhelm mode. |
-| **Inbox** | Quick capture and triage. Set a bucket, energy, and first step. |
-| **Week** | Highlight rate, focus minutes, urgent share, time estimate, and weekly review. |
+| **Today** | A guided start, one highlight with a tiny first step, a visible countdown, `Brain dump`, a 2-minute habit, and a close to the day. |
+| **Inbox** | Quick capture and triage. Open a task to change anything about it. |
+| **Week** | Focus time, highlights, what helped, time estimate, and weekly review. |
 | **Projects** | Goals and projects with progress bars. |
 | **Settings** | Account, password, agent keys, and calendar. |
 
 Every screen has tappable `?` hints.
+
+## A day in Inky
+
+1. **Start.** Inky offers a highlight you did not finish, asks for your energy, then suggests one task at a time. The app takes a colour from your energy.
+2. **Begin.** Pick a tiny first step, or press **Make it smaller**. The suggestions come from the words in the title, in `lib/steps.ts`. They do not use AI.
+3. **Focus.** Choose 5, 15, or 25 minutes. The screen drains as time passes. Thoughts you park go to Inbox. Stop early or add time.
+4. **Sort.** Turn brain dump lines into tasks, or let them go. Lines from the last seven days can be brought over.
+5. **Close.** See what you did, note what helped, and pick one thing for tomorrow. Every step can be skipped.
+
+**Just one thing** hides everything else and stays on until you turn it off.
+Press `C` on a keyboard to capture from any screen.
 
 ## Quick start
 
@@ -116,11 +127,12 @@ The dashboard uses a session cookie instead.
 | PATCH | `/api/v1/tasks/:id` | `{ title?, status?, bucket?, energy?, firstStep?, estimateMin?, actualMin?, due?, projectId? }` |
 | DELETE | `/api/v1/tasks/:id` | None |
 | GET | `/api/v1/daily` | `?date=YYYY-MM-DD` |
-| POST | `/api/v1/daily` | `{ date, brainDump?, highlightTaskId?, microCommitment?, microDone?, energy? }` |
+| POST | `/api/v1/daily` | `{ date, brainDump?, highlightTaskId?, microCommitment?, microDone?, energy?, whatHelped?, closed? }` |
+| GET | `/api/v1/day` | `?date=YYYY-MM-DD&timeZone=Asia/Kolkata` |
 | GET | `/api/v1/sprints` | None |
-| POST | `/api/v1/sprints` | `{ taskId?, kind?: "focus" \| "break" }` |
-| PATCH | `/api/v1/sprints` | `{ id, minutes?, focusRating?, notes? }` |
-| GET | `/api/v1/pick` | `?energy=low` |
+| POST | `/api/v1/sprints` | `{ taskId?, kind?: "focus" \| "break", plannedMin? }` |
+| PATCH | `/api/v1/sprints` | `{ id, minutes?, focusRating?, notes? }` or `{ id, plannedMin }` |
+| GET | `/api/v1/pick` | `?energy=low&exclude=<id>,<id>` |
 | GET | `/api/v1/summary` | `?week=YYYY-MM-DD` |
 | GET | `/api/v1/review` | `?week=YYYY-MM-DD` |
 | POST | `/api/v1/review` | `{ weekStart, wentWell?, didntGoWell?, nextFocus? }` |
@@ -134,6 +146,10 @@ The dashboard uses a session cookie instead.
 Send `minutes` to correct its length, for example when the timer was forgotten.
 You can send a rating or a correction after the sprint ends.
 A focus sprint adds its minutes to `actualMin` on its task.
+Send `plannedMin` on its own to change the countdown of a running sprint without ending it.
+
+`GET /api/v1/day` returns the day's focus minutes and finished tasks.
+It also returns the unfinished highlight and the brain dump left by earlier days.
 
 Example:
 
