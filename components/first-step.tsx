@@ -18,7 +18,7 @@ export function FirstStep({
   busy,
   onSave,
 }: {
-  task: Task;
+  task: Pick<Task, "title" | "firstStep">;
   busy: boolean;
   onSave: (firstStep: string | null) => Promise<void>;
 }) {

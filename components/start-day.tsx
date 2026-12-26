@@ -77,6 +77,43 @@ const energies = [
   { value: "high", name: "High", detail: "Raring to go", mood: "happy" },
 ] as const;
 
+export function EnergyChoices({
+  chosen,
+  disabled,
+  onPick,
+}: {
+  /** Set only where the choice stays on screen after it is made. */
+  chosen?: DailyPlan["energy"];
+  disabled?: boolean;
+  onPick: (energy: NonNullable<DailyPlan["energy"]>) => void;
+}) {
+  return (
+    <div className="mt-7 grid gap-3 sm:grid-cols-3">
+      {energies.map(({ value, name, detail, mood }) => (
+        <button
+          key={value}
+          disabled={disabled}
+          aria-pressed={chosen === undefined ? undefined : chosen === value}
+          onClick={() => onPick(value)}
+          // Each button previews the colour that Inky will turn.
+          style={
+            {
+              "--hue": { low: 295, med: 190, high: 38 }[value],
+            } as React.CSSProperties
+          }
+          className="energy flex items-center gap-4 rounded-2xl border border-field bg-card p-4 text-left transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:ring-2 aria-pressed:ring-accent sm:flex-col sm:items-start"
+        >
+          <Octopus mood={mood} className="h-14 w-14 shrink-0" />
+          <span>
+            <span className="block text-lg font-bold">{name}</span>
+            <span className="block text-muted">{detail}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function EnergyQuestion({
   chosen,
   busy,
@@ -103,28 +140,7 @@ export function EnergyQuestion({
           "There's no wrong answer. It helps pick something that fits."
         )}
       </p>
-      <div className="mt-7 grid gap-3 sm:grid-cols-3">
-        {energies.map(({ value, name, detail, mood }) => (
-          <button
-            key={value}
-            disabled={Boolean(busy)}
-            onClick={() => onPick(value)}
-            // Each button previews the colour that Inky will turn.
-            style={
-              {
-                "--hue": { low: 295, med: 190, high: 38 }[value],
-              } as React.CSSProperties
-            }
-            className="energy flex items-center gap-4 rounded-2xl border border-field bg-card p-4 text-left transition-colors hover:border-accent sm:flex-col sm:items-start"
-          >
-            <Octopus mood={mood} className="h-14 w-14 shrink-0" />
-            <span>
-              <span className="block text-lg font-bold">{name}</span>
-              <span className="block text-muted">{detail}</span>
-            </span>
-          </button>
-        ))}
-      </div>
+      <EnergyChoices disabled={Boolean(busy)} onPick={onPick} />
       <button className={`${btnQuiet} -ml-2.5 mt-3`} onClick={onSkip}>
         Skip
       </button>

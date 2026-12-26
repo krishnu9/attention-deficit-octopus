@@ -12,6 +12,7 @@ import {
 } from "@/lib/client";
 import { countdown } from "@/lib/countdown";
 import { addDays } from "@/lib/time";
+import { TOUR_KEY, readTour } from "@/lib/tour";
 import { BrainDump } from "@/components/brain-dump";
 import { CloseDay } from "@/components/close-day";
 import { FirstStep } from "@/components/first-step";
@@ -25,6 +26,7 @@ import {
   stageTitle,
 } from "@/components/start-day";
 import { TinyHabit } from "@/components/tiny-habit";
+import { Tour } from "@/components/tour";
 import {
   BusyButton,
   ErrorText,
@@ -71,6 +73,7 @@ export default function TodayPage() {
   const [extra, setExtra] = useStored("extra");
   const [pickingExtra, setPickingExtra] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [tourPlace, setTourPlace] = useStored(TOUR_KEY);
   const sprint = useSprint();
   const { busy, error, run } = useBusy();
 
@@ -98,6 +101,7 @@ export default function TodayPage() {
   const extraTask =
     extraDate === date ? open.find((task) => task.id === extraId) : undefined;
   const bare = oneThing === "on";
+  const tour = readTour(tourPlace, tasks.length);
 
   async function savePlan(patch: Partial<DailyPlan>) {
     try {
@@ -351,6 +355,18 @@ export default function TodayPage() {
           open={open}
           onClose={() => setClosing(false)}
           onSaved={() => mutatePlan()}
+        />
+      ) : null}
+
+      {tour ? (
+        <Tour
+          step={tour.step}
+          task={open.find((task) => task.id === tour.taskId)}
+          plan={plan}
+          onMove={setTourPlace}
+          onCreate={createTask}
+          onPatch={patchTask}
+          onPlan={savePlan}
         />
       ) : null}
     </div>

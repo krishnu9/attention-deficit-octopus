@@ -26,6 +26,14 @@ You can connect Google Calendar for reminders.
 
 Every screen has tappable `?` hints.
 
+## The tour
+
+An account with no tasks sees a five-step tour on Today.
+It sets up the first day with real answers: one task, energy, and a tiny first step.
+It also lets you try ten seconds of the countdown.
+Skip it at any step. To see it again, open **Settings** and press **Show me around**.
+The place in the tour is kept on the device, in `lib/tour.ts`.
+
 ## A day in Inky
 
 1. **Start.** Inky offers a highlight you did not finish, asks for your energy, then suggests one task at a time. The app takes a colour from your energy.

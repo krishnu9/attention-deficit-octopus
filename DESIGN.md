@@ -76,8 +76,15 @@ One question at a time. Today never shows a list to weigh up unless the person a
 - `choice`: one option out of a few, with `aria-pressed`.
 - All are at least 44px tall.
 - `Octopus`: `awake`, `sleepy`, or `happy`. It is decoration, so the text beside it must carry the meaning. It never looks sad.
-- `FullScreen`: focus, and closing the day. Nothing else takes over the screen. It is a native dialog, so Escape and focus work.
+- `FullScreen`: focus, closing the day, and the tour for new people. Nothing else takes over the screen. It is a native dialog, so Escape and focus work.
 - `Hint`: the `?` beside a label. Text lives in `lib/hints.ts`.
+
+## The tour
+
+- It opens on Today for an account with no tasks, and again from Settings.
+- People learn by doing. Each step uses the real control and saves the real answer, so the tour ends with the first day set up.
+- Keep it to five steps. A new feature gets a line on the last step or a `?` hint, not a step of its own.
+- No arrows or bubbles over the app. They ask people to read about a screen instead of using it.
 
 ## Motion
 
