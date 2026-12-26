@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { Hint } from "@/components/hint";
 import { InstallHint } from "@/components/install-hint";
+import { useSignOut } from "@/components/nav";
 import {
   BusyButton,
   Card,
@@ -22,6 +23,7 @@ type ApiKey = {
 
 export default function SettingsPage() {
   const { data: session } = authClient.useSession();
+  const { signingOut, signOut } = useSignOut();
   const [keys, setKeys] = useState<ApiKey[]>([]);
   const [newKey, setNewKey] = useState("");
   const [keyName, setKeyName] = useState("agents");
@@ -158,6 +160,13 @@ export default function SettingsPage() {
         <p className="mt-2 text-sm">{session?.user?.name}</p>
         <p className="text-sm text-muted">{session?.user?.email}</p>
         <InstallHint />
+        <BusyButton
+          className={`${btnGhost} mt-4 lg:hidden`}
+          busy={signingOut}
+          onClick={signOut}
+        >
+          {signingOut ? "Signing out" : "Sign out"}
+        </BusyButton>
       </Card>
 
       <Card>
@@ -180,7 +189,7 @@ export default function SettingsPage() {
               </span>
               <button
                 disabled={busy === `delete:${key.id}`}
-                className="text-xs text-danger hover:underline disabled:opacity-40"
+                className="-my-2 min-h-11 shrink-0 px-2 text-xs text-danger hover:underline disabled:opacity-40"
                 onClick={() => deleteKey(key.id)}
               >
                 {busy === `delete:${key.id}` ? "Revoking…" : "Revoke"}

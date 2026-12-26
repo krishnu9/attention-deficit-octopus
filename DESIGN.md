@@ -173,9 +173,9 @@ The palette mirrors into a near-black room. `--bg` `#0b0d10`, `--fg` `#eceef2`, 
 
 ## Layout
 
-A dashboard shell: a 256px sidebar on the left, a sticky 56px header across the top, and one content column. From 1024px the sidebar is fixed and the header and content start after it. Below 1024px the sidebar becomes a navigation drawer and the header holds the menu button.
+A dashboard shell: a 256px sidebar on the left, a sticky 56px header across the top, and one content column. From 1024px the sidebar is fixed and the header and content start after it. Below 1024px the sidebar gives way to a bottom tab bar.
 
-The header and the content share a 1024px max width and 24px side padding, so their left edges line up. The header carries the full date on the left and the Capture ghost link on the right. Below 640px the date hides, because the page title below already carries it.
+The header and the content share a 1024px max width and 24px side padding, so their left edges line up. The header carries the full date on the left and Capture on the right. Below 1024px the app name joins on the left. Below 640px the date hides, because the page title below already carries it.
 
 From 1280px a 256px rail sits to the right of the content with 24px between them. It holds the day's highlight and the week's three real numbers. It is sticky at 80px from the top. Below 1280px it hides completely.
 
@@ -233,10 +233,10 @@ A fixed 256px sidebar in Card White with a Hairline right border. The brand sits
 
 Each link is a 14px row with a 16px line icon and 12px of horizontal padding. The active link gets a 6% Ink wash, Ink medium text, and `aria-current="page"`; idle links are Quiet Grey and turn Ink on hover. Sign out sits at the bottom above the user email, in the same shape with a Quiet Grey mark.
 
-Below 1024px the sidebar becomes a 288px drawer over a 30% Ink scrim. It opens from the top-left menu button, closes on the scrim, the close button, Escape, or a link. It is the only overlay in the product.
+Below 1024px a fixed bottom tab bar replaces the sidebar. It is Card White with a Hairline top border. It holds the same five links, each a 56px target with a 20px icon over a 12px label. The active tab is Ink medium with `aria-current="page"`; idle tabs are Quiet Grey. The bar adds the safe-area inset below itself. Sign out moves to the Account card in Settings. The product has no overlay.
 
 ### Header
-A sticky 56px bar in Card White with a Hairline bottom border and no shadow. It shares the content max width. The full date sits on the left in a 12px uppercase Quiet Grey label. The Capture ghost link sits on the right and goes to Inbox. Below 1024px a 36px menu button joins on the left; below 640px the date hides.
+A sticky 56px bar in Card White with a Hairline bottom border and no shadow. It shares the content max width. The full date sits on the left in a 12px uppercase Quiet Grey label. The Capture ghost link sits on the right and goes to Inbox. Below 1024px Capture is a ghost button that opens one input row inside the header, so the user keeps their place. It hides on Inbox, which has the same field. Below 640px the date hides. When the device is offline, a 12px Quiet Grey line under the bar says so.
 
 ### Day Rail
 A 256px sticky column at 1280px and above, 80px from the top. It holds two cards. "Today's highlight" shows the task title at 18px medium, then "In focus" or "Done today", then the 2-minute step if one exists. "This week" is a divided list of Highlights, Focus time, and Tasks done, with Geist Mono tabular values and an Open Week ghost link. Every card uses the standard card, label, and ghost styles. The rail is real work only; it never shows a backlog count. It never repeats the page: the highlight card hides on Today, and the week card hides on Week.
@@ -264,7 +264,7 @@ A full-width Ghost button used for task selection: 8px radius, Hairline border, 
 - **Don't** lift, scale, or translate controls on hover.
 - **Don't** use red for missed days, streaks, counters, or urgency. Ember is for errors only.
 - **Don't** turn a label into a heading to add emphasis. Size and case carry the hierarchy.
-- **Don't** introduce a modal, drawer, or toast pattern for content. The mobile navigation drawer is the one overlay; keep it to navigation. Feedback stays inline in the card that caused it.
+- **Don't** introduce a modal, drawer, or toast pattern. Feedback stays inline in the card that caused it.
 - **Don't** add a chip, badge, or tag component. Use Ghost buttons and uppercase bucket tags.
-- **Don't** set interactive text below 14px or hint text below 12px.
+- **Don't** set interactive text below 14px or hint text below 12px. Tab bar labels are the exception, at 12px under an icon.
 - **Don't** add a manual theme toggle. Follow the operating system.

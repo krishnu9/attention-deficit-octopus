@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { rememberUser } from "@/lib/capture-queue";
 import { Spinner } from "@/components/ui";
 import { Icon, type IconName } from "@/components/icons";
 
@@ -15,22 +16,15 @@ const links: [string, string, IconName][] = [
   ["/settings", "Settings", "settings"],
 ];
 
-export default function Sidebar({
-  onNavigate,
-}: {
-  onNavigate?: () => void;
-}) {
-  const pathname = usePathname();
+export function useSignOut() {
   const router = useRouter();
-  const { data: session } = authClient.useSession();
   const [signingOut, setSigningOut] = useState(false);
-
-  const email = session?.user?.email ?? "";
 
   async function signOut() {
     setSigningOut(true);
     try {
       await authClient.signOut();
+      rememberUser(localStorage, null);
       router.push("/login");
       router.refresh();
     } finally {
@@ -38,11 +32,51 @@ export default function Sidebar({
     }
   }
 
+  return { signingOut, signOut };
+}
+
+export function TabBar() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
+    >
+      <ul className="mx-auto flex max-w-lg">
+        {links.map(([href, name, icon]) => {
+          const active = pathname.startsWith(href);
+          return (
+            <li key={href} className="min-w-0 flex-1">
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`flex h-14 flex-col items-center justify-center gap-1 text-xs transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                  active ? "font-medium text-fg" : "text-muted hover:text-fg"
+                }`}
+              >
+                <Icon name={icon} className="h-5 w-5 shrink-0" />
+                {name}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+export default function Sidebar() {
+  const pathname = usePathname();
+  const { data: session } = authClient.useSession();
+  const { signingOut, signOut } = useSignOut();
+
+  const email = session?.user?.email ?? "";
+
   return (
     <div className="flex h-full flex-col">
       <Link
         href="/today"
-        onClick={onNavigate}
         className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span
@@ -72,7 +106,6 @@ export default function Sidebar({
               <li key={href}>
                 <Link
                   href={href}
-                  onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                     active

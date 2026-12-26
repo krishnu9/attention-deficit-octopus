@@ -57,6 +57,21 @@ The seed script creates one account.
 You can change the password in Settings.
 There is no password reset email.
 
+## Phone app
+
+Inky installs from the browser. It uses the same account and data.
+
+- **iPhone:** Open the app in Safari. Tap Share, then **Add to Home Screen**.
+- **Android:** Open the app in Chrome. Open the menu, then tap **Add to Home screen**.
+
+Without a connection, the app still opens and you can capture tasks.
+Captures stay on the device. The app sends them when it is open and online.
+Other data needs a connection.
+
+The service worker is `public/sw.js`. It runs in production builds only.
+It caches page shells and build assets. It never caches API responses.
+Each deploy gets a new cache from `VERCEL_GIT_COMMIT_SHA`.
+
 ## Agent API
 
 Create a key in **Settings**.

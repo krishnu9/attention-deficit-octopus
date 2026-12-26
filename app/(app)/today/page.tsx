@@ -56,18 +56,24 @@ export default function TodayPage() {
 
   useEffect(() => {
     // Next 16 rejects new Date() during prerender, so defer the clock until mount.
-    /* eslint-disable react-hooks/set-state-in-effect */
-    setDate(today());
-    setDateLabel(
-      new Date().toLocaleDateString(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-      }),
-    );
-    /* eslint-enable react-hooks/set-state-in-effect */
+    const syncDate = () => {
+      setDate(today());
+      setDateLabel(
+        new Date().toLocaleDateString(undefined, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+        }),
+      );
+    };
+    syncDate();
     const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
+    // An installed app can stay open overnight. Move to the new day on return.
+    document.addEventListener("visibilitychange", syncDate);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", syncDate);
+    };
   }, []);
 
   const open = tasks.filter(
@@ -212,7 +218,7 @@ export default function TodayPage() {
             <div className="flex items-center">
               <BusyButton
                 busy={busy === "pick"}
-                className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg"
+                className="inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-fg"
                 onClick={pickForMe}
               >
                 {busy === "pick" ? "Picking" : "Pick for me"}
