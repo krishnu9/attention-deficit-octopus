@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import useSWR from "swr";
 import { api, fetcher, type Task } from "@/lib/client";
 import {
@@ -14,6 +13,8 @@ import {
 } from "@/components/ui";
 import { Hint } from "@/components/hint";
 import { useBusy } from "@/components/use-busy";
+import { CaptureForm } from "@/components/capture-form";
+import { usePendingCaptures } from "@/components/use-offline";
 
 const buckets = ["must", "should", "could"] as const;
 const energies = ["low", "med", "high"] as const;
@@ -29,7 +30,7 @@ export default function InboxPage() {
     "/api/v1/tasks?status=someday",
     fetcher,
   );
-  const [title, setTitle] = useState("");
+  const pending = usePendingCaptures();
   const { busy, error, run } = useBusy();
   const inbox = openTasks.filter((task) => task.status === "inbox");
   const active = openTasks.filter((task) => task.status === "active");
@@ -37,24 +38,6 @@ export default function InboxPage() {
   function refresh() {
     mutateOpen();
     mutateSomeday();
-  }
-
-  async function add(event: React.FormEvent) {
-    event.preventDefault();
-    const value = title.trim();
-    if (!value) return;
-    await run("add", async () => {
-      await api("/api/v1/tasks", {
-        method: "POST",
-        body: JSON.stringify({
-          title: value,
-          status: "inbox",
-          createdBy: "human",
-        }),
-      });
-      setTitle("");
-      refresh();
-    });
   }
 
   async function patch(id: string, body: Partial<Task>) {
@@ -87,17 +70,21 @@ export default function InboxPage() {
         </p>
       ) : null}
 
-      <form onSubmit={add} className="flex gap-2">
-        <input
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="What's on your mind?"
-          className={input}
-        />
-        <BusyButton busy={busy === "add"}>
-          {busy === "add" ? "Adding" : "Add"}
-        </BusyButton>
-      </form>
+      <CaptureForm />
+
+      {pending.length > 0 ? (
+        <Card>
+          <p className={label}>Saved on this device</p>
+          <ul className="mt-2 space-y-2 text-sm">
+            {pending.map((item) => (
+              <li key={item.id}>{item.title}</li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted">
+            These go to your inbox when you are back online.
+          </p>
+        </Card>
+      ) : null}
 
       <Card>
         <p className={`${label} flex items-center`}>
@@ -213,15 +200,17 @@ export default function InboxPage() {
             <div
               key={task.id}
               aria-busy={busy === task.id}
-              className="flex items-start gap-3 text-sm"
+              className="flex items-start gap-1 text-sm sm:gap-3"
             >
-              <input
-                type="checkbox"
-                className="mt-1 shrink-0"
-                disabled={busy === task.id}
-                onChange={() => patch(task.id, { status: "done" })}
-                aria-label={`Complete ${task.title}`}
-              />
+              <label className="-ml-3 grid h-11 w-11 shrink-0 place-items-center sm:ml-0 sm:mt-1 sm:h-auto sm:w-auto">
+                <input
+                  type="checkbox"
+                  className="h-5 w-5 sm:h-3.5 sm:w-3.5"
+                  disabled={busy === task.id}
+                  onChange={() => patch(task.id, { status: "done" })}
+                  aria-label={`Complete ${task.title}`}
+                />
+              </label>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-3">
                   <span className="min-w-0 flex-1 font-medium">
@@ -241,7 +230,7 @@ export default function InboxPage() {
                       }
                     }}
                     placeholder="Actual (min)"
-                    className={`${input} w-28! shrink-0`}
+                    className={`${input} w-28! shrink-0 max-sm:text-base!`}
                   />
                 </div>
                 <div className="mt-1 flex items-center gap-1">
@@ -258,7 +247,7 @@ export default function InboxPage() {
                     }}
                     placeholder="Next step"
                     aria-label={`First step for ${task.title}`}
-                    className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 py-0.5 text-xs text-muted outline-none transition-colors hover:border-border focus:border-accent focus:bg-card focus:text-fg focus-visible:outline-2 focus-visible:outline-accent"
+                    className="min-w-0 flex-1 rounded border border-transparent bg-transparent px-1 py-2 text-muted outline-none max-sm:text-base! sm:py-0.5 sm:text-xs transition-colors hover:border-border focus:border-accent focus:bg-card focus:text-fg focus-visible:outline-2 focus-visible:outline-accent"
                   />
                 </div>
               </div>

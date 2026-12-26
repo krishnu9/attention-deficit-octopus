@@ -20,7 +20,8 @@ The product gives agents and the dashboard the same data through one REST API. A
 
 ## Operating Context
 
-- The app runs in a browser at a Vercel URL.
+- The app runs in a browser at a Vercel URL. It installs to a phone home screen as a web app; there is no native app.
+- Without a connection the app opens and accepts captures. All other data needs a connection.
 - The dashboard refreshes on save and when the tab regains focus. It has no push update.
 - A daily flow uses energy level, a brain dump, one highlight, one 2-minute commitment, a focus sprint, and an overwhelm mode.
 - A weekly flow uses highlight rate, focus minutes, urgent share, time estimate, and a written review.
