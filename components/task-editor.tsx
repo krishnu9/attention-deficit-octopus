@@ -4,7 +4,7 @@ import { useState } from "react";
 import useSWR from "swr";
 import { fetcher, type Project, type Task } from "@/lib/client";
 import { SavedInput, toMinutes } from "@/components/saved-input";
-import { btnGhost, btnQuiet, input, label } from "@/components/ui";
+import { btnGhost, btnQuiet, label, select } from "@/components/ui";
 
 const buckets = [
   ["must", "Must"],
@@ -75,7 +75,7 @@ export function TaskEditor({
           onChange={(event) =>
             onSave(task.id, { bucket: event.target.value as Task["bucket"] })
           }
-          className={input}
+          className={select}
         >
           {buckets.map(([value, name]) => (
             <option key={value} value={value}>
@@ -90,7 +90,7 @@ export function TaskEditor({
           onChange={(event) =>
             onSave(task.id, { energy: event.target.value as Task["energy"] })
           }
-          className={input}
+          className={select}
         >
           {energies.map(([value, name]) => (
             <option key={value} value={value}>
@@ -129,7 +129,7 @@ export function TaskEditor({
           onChange={(event) =>
             onSave(task.id, { projectId: event.target.value || null })
           }
-          className={input}
+          className={select}
         >
           <option value="">No project</option>
           {projects.map((project) => (

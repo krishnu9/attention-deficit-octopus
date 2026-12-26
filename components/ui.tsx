@@ -1,6 +1,8 @@
 export const card = "rounded-2xl border border-border bg-card p-5 sm:p-6";
 export const input =
-  "w-full rounded-xl border border-field bg-card px-3.5 py-2.5 text-base placeholder:text-muted focus-visible:border-accent focus-visible:outline-offset-0";
+  "min-h-11 w-full min-w-0 rounded-xl border border-field bg-card px-3.5 py-2.5 text-base placeholder:text-muted focus-visible:border-accent focus-visible:outline-offset-0";
+/** Safari ignores padding on its own select, so this draws the arrow instead. */
+export const select = `${input} select-arrow appearance-none pr-10`;
 
 const control =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-semibold transition-colors disabled:opacity-50";

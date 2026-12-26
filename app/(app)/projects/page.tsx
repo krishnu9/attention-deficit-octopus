@@ -12,6 +12,7 @@ import {
   Skeleton,
   btnGhost,
   input,
+  select,
   sectionTitle,
 } from "@/components/ui";
 import { Hint } from "@/components/hint";
@@ -191,7 +192,7 @@ export default function ProjectsPage() {
             value={projectGoal}
             onChange={(event) => setProjectGoal(event.target.value)}
             aria-label="Goal for the new project"
-            className={input}
+            className={select}
           >
             <option value="">No goal</option>
             {goals.map((goal) => (
