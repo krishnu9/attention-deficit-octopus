@@ -7,7 +7,6 @@ import {
   fetcher,
   today,
   type DailyPlan,
-  type Sprint,
   type Task,
 } from "@/lib/client";
 import {
@@ -22,14 +21,10 @@ import {
   label,
 } from "@/components/ui";
 import { Hint } from "@/components/hint";
+import { SprintCard } from "@/components/sprint-card";
 import { useBusy } from "@/components/use-busy";
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-function clock(ms: number) {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
-}
+import { useSprint } from "@/components/use-sprint";
+import { LONG_SPRINT_MINUTES } from "@/lib/sprints";
 
 export default function TodayPage() {
   const [date, setDate] = useState("");
@@ -44,13 +39,9 @@ export default function TodayPage() {
     mutate: mutateTasks,
     error: tasksError,
   } = useSWR<Task[]>("/api/v1/tasks", fetcher);
-  const { data: sprintData, mutate: mutateSprints } = useSWR<{
-    active: Sprint | null;
-  }>("/api/v1/sprints", fetcher);
+  const sprint = useSprint();
 
   const [overwhelm, setOverwhelm] = useState(false);
-  const [rating, setRating] = useState(false);
-  const [now, setNow] = useState<number | null>(null);
   const [dateLabel, setDateLabel] = useState("");
   const { busy, error, run } = useBusy();
 
@@ -67,11 +58,9 @@ export default function TodayPage() {
       );
     };
     syncDate();
-    const timer = setInterval(() => setNow(Date.now()), 1000);
     // An installed app can stay open overnight. Move to the new day on return.
     document.addEventListener("visibilitychange", syncDate);
     return () => {
-      clearInterval(timer);
       document.removeEventListener("visibilitychange", syncDate);
     };
   }, []);
@@ -81,10 +70,6 @@ export default function TodayPage() {
   );
   const highlight = tasks.find((task) => task.id === plan?.highlightTaskId);
   const highlightDone = highlight?.status === "done";
-  const activeSprint = sprintData?.active ?? null;
-  const elapsed = activeSprint
-    ? (now ?? 0) - new Date(activeSprint.startedAt).getTime()
-    : 0;
 
   async function savePlan(patch: Partial<DailyPlan>) {
     if (!plan) return;
@@ -134,6 +119,15 @@ export default function TodayPage() {
   async function completeHighlight() {
     if (!highlight) return;
     await run("done", async () => {
+      // A long sprint may be a forgotten one, so leave it to ask for the real time.
+      const { active } = sprint;
+      if (
+        active?.taskId === highlight.id &&
+        Date.now() - new Date(active.startedAt).getTime() <
+          LONG_SPRINT_MINUTES * 60_000
+      ) {
+        await sprint.stop();
+      }
       await api(`/api/v1/tasks/${highlight.id}`, {
         method: "PATCH",
         body: JSON.stringify({ status: "done" }),
@@ -148,28 +142,6 @@ export default function TodayPage() {
       );
       mutateTasks();
       mutatePlan();
-    });
-  }
-
-  async function startSprint() {
-    await run("start", async () => {
-      await api("/api/v1/sprints", {
-        method: "POST",
-        body: JSON.stringify({ kind: "focus", taskId: highlight?.id ?? null }),
-      });
-      mutateSprints();
-    });
-  }
-
-  async function stopSprint(score: number | null) {
-    if (!activeSprint) return;
-    await run("stop", async () => {
-      await api("/api/v1/sprints", {
-        method: "PATCH",
-        body: JSON.stringify({ id: activeSprint.id, focusRating: score }),
-      });
-      setRating(false);
-      mutateSprints();
     });
   }
 
@@ -386,51 +358,13 @@ export default function TodayPage() {
         </>
       ) : null}
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className={`${label} flex items-center`}>
-              Sprint <Hint k="sprint" />
-            </p>
-            <p className="mt-1 font-mono text-3xl tabular-nums">
-              {activeSprint ? clock(elapsed) : "ready"}
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              {highlight?.title ?? "No task chosen"}
-            </p>
-          </div>
-          {activeSprint ? (
-            rating ? (
-              <div className="flex flex-wrap items-center gap-1">
-                <span className="mr-1 text-xs text-muted">Focus?</span>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    className={btnGhost}
-                    disabled={busy === "stop"}
-                    onClick={() => stopSprint(n)}
-                  >
-                    {n}
-                  </button>
-                ))}
-                {busy === "stop" ? <Spinner /> : null}
-              </div>
-            ) : (
-              <button className={btn} onClick={() => setRating(true)}>
-                Stop &amp; rate
-              </button>
-            )
-          ) : (
-            <BusyButton
-              busy={busy === "start"}
-              disabled={!highlight || highlightDone}
-              onClick={startSprint}
-            >
-              Start focus
-            </BusyButton>
-          )}
-        </div>
-      </Card>
+      <SprintCard
+        sprint={sprint}
+        tasks={tasks}
+        highlight={highlight}
+        busy={busy}
+        run={run}
+      />
     </div>
   );
 }

@@ -9,7 +9,7 @@ export const hints = {
   micro:
     "A 2-minute action toward a habit. Small enough that starting is easy.",
   sprint:
-    "A flexible focus timer. Stop whenever you like; rate how focused you were.",
+    "A flexible focus timer. Stop whenever you like. The time is added to the task.",
   overwhelm: "Hides everything except your one highlight and the timer.",
   inbox: "Capture first, decide later. Nothing here needs a decision yet.",
   bucket: "Must, should, could: importance, not urgency.",

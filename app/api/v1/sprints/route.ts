@@ -2,9 +2,9 @@ import { badRequest, getUserId, unauthorized } from "@/lib/api-auth";
 import {
   activeSprint,
   startSprint,
-  stopSprint,
+  updateSprint,
 } from "@/lib/data";
-import { SPRINT_KINDS, isInteger, isOneOf, isTextOrNull, isUuid } from "@/lib/validation";
+import { SPRINT_KINDS, isInteger, isMinutes, isOneOf, isTextOrNull, isUuid } from "@/lib/validation";
 
 export async function GET(request: Request) {
   const userId = await getUserId(request);
@@ -56,10 +56,20 @@ export async function PATCH(request: Request) {
     return badRequest("notes must be text");
   }
 
-  const row = await stopSprint(userId, body.id, {
-    focusRating: body.focusRating ?? null,
-    notes: body.notes ?? null,
+  if (body.minutes !== undefined && !isMinutes(body.minutes)) {
+    return badRequest("minutes must be a whole number, zero or more");
+  }
+
+  const result = await updateSprint(userId, body.id, {
+    minutes: body.minutes,
+    focusRating: body.focusRating,
+    notes: body.notes,
   });
-  if (!row) return Response.json({ error: "not found" }, { status: 404 });
-  return Response.json(row);
+  if (result.error === "too long") {
+    return badRequest("minutes cannot be more than the time since the start");
+  }
+  if (result.error) {
+    return Response.json({ error: result.error }, { status: 404 });
+  }
+  return Response.json(result.row);
 }

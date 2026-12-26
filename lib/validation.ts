@@ -27,6 +27,11 @@ export function isInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value);
 }
 
+/** Whole minutes, from zero up to what a Postgres integer holds. */
+export function isMinutes(value: unknown): value is number {
+  return isInteger(value) && value >= 0 && value <= 2_147_483_647;
+}
+
 export function isOneOf<T extends string>(
   value: unknown,
   list: readonly T[],
