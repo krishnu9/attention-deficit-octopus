@@ -34,12 +34,11 @@ The product gives agents and the dashboard the same data through one REST API. A
 
 - Screens: Today, Inbox, Week, Projects, Settings.
 - Stack: Next.js 16, React 19, Better Auth, Neon Postgres, Drizzle ORM, Tailwind CSS.
-- Auth uses email and password. Public sign-up is off. The seed script creates the first account. There is no password reset email.
+- Auth uses Google, or email and password. Anyone can sign up with Google and waits until the owner approves them in Settings. Password sign-up is off. The seed script creates the first account. There is no password reset email.
 - Agent API keys have no expiry and no rate limit.
 - Times are set per user. The default timezone is `Asia/Kolkata`.
 - First-step suggestions come from word rules in `lib/steps.ts`, not from AI.
 - Every screen has tappable `?` hints. Hint text lives in `lib/hints.ts`.
-- Open decision: the product is multi-user, but public sign-up stays off in the current code. The sign-up and invite flow is not decided.
 - Open decision: no pricing, licensing, or commercial model is confirmed. Vercel Hobby is not for commercial use.
 - Open decision: a database backup is required and not yet in place.
 

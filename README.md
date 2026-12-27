@@ -22,7 +22,7 @@ You can connect Google Calendar for reminders.
 | **Inbox** | Quick capture and triage. Open a task to change anything about it. |
 | **Week** | Focus time, highlights, what helped, time estimate, and weekly review. |
 | **Projects** | Goals and projects with progress bars. |
-| **Settings** | Account, password, agent keys, and calendar. |
+| **Settings** | Account, password, agent keys, and calendar. The owner also approves people here. |
 
 Every screen has tappable `?` hints.
 
@@ -70,11 +70,25 @@ It also claims old rows that have no owner.
 
 ## Auth
 
-The app uses email and password.
-Public sign-up is off.
-The seed script creates one account.
+People sign in with Google, or with email and password.
+Anyone can sign up with Google, but a new account waits until the owner approves it.
+Until then it sees one page, and the API, agent keys, and connected apps refuse it.
+Password sign-up is off. The seed script creates password accounts, already approved.
+A person with a password account can also use Google with the same address. Both open the same account.
 You can change the password in Settings.
 There is no password reset email.
+
+### Google sign-up
+
+1. In [Google Cloud](https://console.cloud.google.com/auth/clients), create an OAuth client of the type **Web application**.
+2. Add the redirect URI `https://your-app.vercel.app/api/auth/callback/google`. For local work, also add `http://localhost:3000/api/auth/callback/google`.
+3. Under **Audience**, choose **External** and publish the app. While it is in testing, only the test users you list can sign in.
+4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `OWNER_EMAIL`, then deploy again. The Google button shows only when all three are set.
+
+`OWNER_EMAIL` is the address of the account that approves people.
+The owner sees **People** in Settings, and a dot on Settings when someone is waiting.
+There is no email when someone signs up.
+Removing access works on the next request. It keeps the person's data.
 
 ## Phone app
 
@@ -196,7 +210,7 @@ The default timezone is `Asia/Kolkata`.
 1. Import the repository in Vercel.
 2. Create a Neon database.
 3. Set `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in Vercel.
-4. Run `npm run db:migrate` with the Neon URL.
+4. Run `npm run db:migrate` with the Neon URL. Do this before each deploy that adds a migration.
 5. Run the seed script with the Neon URL.
 6. Run `vercel --prod`.
 
@@ -213,7 +227,7 @@ Use the direct Neon URL for migrations.
 
 ## Notes
 
-- Public sign-up is off.
+- Password sign-up is off. Google sign-up needs approval.
 - Add a database backup.
 - Vercel Hobby is not for commercial use.
 - The dashboard refreshes when you save and when the tab regains focus. It has no push update.

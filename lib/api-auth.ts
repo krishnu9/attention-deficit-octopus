@@ -1,9 +1,17 @@
 import { auth } from "./auth";
+import { hasAccess } from "./people";
+
+/** The signed-in person, or null when they are not approved. */
+export async function sessionUser(request: Request) {
+  const session = await auth.api.getSession({ headers: request.headers });
+  return session?.user.access === "approved" ? session.user : null;
+}
 
 /**
  * Resolves the acting user from either:
  *  - a per-user agent API key: `Authorization: Bearer <key>`
  *  - the dashboard session cookie
+ * Null as well for someone who is not approved.
  */
 export async function getUserId(request: Request): Promise<string | null> {
   const header = request.headers.get("authorization");
@@ -14,11 +22,11 @@ export async function getUserId(request: Request): Promise<string | null> {
     const owner = result.valid
       ? (result.key as { referenceId?: string; userId?: string } | null)
       : null;
-    return owner?.referenceId ?? owner?.userId ?? null;
+    const userId = owner?.referenceId ?? owner?.userId;
+    return userId && (await hasAccess(userId)) ? userId : null;
   }
 
-  const session = await auth.api.getSession({ headers: request.headers });
-  return session?.user.id ?? null;
+  return (await sessionUser(request))?.id ?? null;
 }
 
 export function unauthorized() {

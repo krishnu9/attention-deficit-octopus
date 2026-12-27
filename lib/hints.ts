@@ -35,6 +35,8 @@ export const hints = {
     "Keys let agents read and write your tasks. Copy a key once, then revoke it anytime.",
   connectedApps:
     "Lets Claude or ChatGPT see your tasks and today's plan, and change them if you allow it. Disconnect anytime.",
+  people:
+    "Anyone can sign up with Google, but they see nothing until you approve them. Removing access works at once and keeps their data.",
   calendar:
     "Share your Google Calendar with the service account, then paste its ID here.",
 } as const;

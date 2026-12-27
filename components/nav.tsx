@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { mutate } from "swr";
 import { authClient } from "@/lib/auth-client";
 import { rememberUser } from "@/lib/capture-queue";
 import { TOUR_KEY } from "@/lib/tour";
+import { usePeople } from "@/components/people";
 import { Spinner, btnGhost } from "@/components/ui";
 import { Octopus } from "@/components/octopus";
 import { Icon, type IconName } from "@/components/icons";
@@ -17,6 +19,18 @@ const links: [string, string, IconName][] = [
   ["/projects", "Projects", "projects"],
   ["/settings", "Settings", "settings"],
 ];
+
+/** Tells the owner that someone waits for approval. A dot, not a count. */
+function WaitingDot({ href }: { href: string }) {
+  const { people } = usePeople();
+  if (href !== "/settings") return null;
+  if (!people?.some((person) => person.access === "pending")) return null;
+  return (
+    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent">
+      <span className="sr-only">Someone is waiting for approval</span>
+    </span>
+  );
+}
 
 export function useSignOut() {
   const router = useRouter();
@@ -31,6 +45,8 @@ export function useSignOut() {
       // The next person to sign in here may be new.
       localStorage.removeItem(`inky.${TOUR_KEY}`);
       delete document.documentElement.dataset.energy;
+      // Nothing this person loaded may show for the next one.
+      await mutate(() => true, undefined, { revalidate: false });
       router.push("/login");
       router.refresh();
     } finally {
@@ -73,9 +89,12 @@ export function TabBar() {
                 }`}
               >
                 <span
-                  className={`grid h-7 w-12 place-items-center rounded-full ${active ? "bg-tint text-accent" : ""}`}
+                  className={`relative grid h-7 w-12 place-items-center rounded-full ${active ? "bg-tint text-accent" : ""}`}
                 >
                   <Icon name={icon} className="h-5 w-5" />
+                  <span className="absolute right-1.5 top-0 flex">
+                    <WaitingDot href={href} />
+                  </span>
                 </span>
                 {name}
               </Link>
@@ -136,6 +155,7 @@ export default function Sidebar({
                 >
                   <Icon name={icon} className="h-5 w-5 shrink-0" />
                   {name}
+                  <WaitingDot href={href} />
                 </Link>
               </li>
             );

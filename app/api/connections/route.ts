@@ -1,11 +1,9 @@
-import { badRequest, unauthorized } from "@/lib/api-auth";
-import { auth } from "@/lib/auth";
+import { badRequest, sessionUser, unauthorized } from "@/lib/api-auth";
 import { disconnect, listConnections } from "@/lib/mcp/connections";
 
 // Dashboard session only. An agent key must not manage connected apps.
 async function sessionUserId(request: Request) {
-  const session = await auth.api.getSession({ headers: request.headers });
-  return session?.user.id ?? null;
+  return (await sessionUser(request))?.id ?? null;
 }
 
 export async function GET(request: Request) {

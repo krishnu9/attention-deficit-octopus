@@ -5,8 +5,11 @@ import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 import { jwt } from "better-auth/plugins";
+import { googleCredentials, isOwnerEmail } from "./access";
 import { getDb, schema } from "./db";
 import { READ_SCOPE, WRITE_SCOPE, mcpResource } from "./mcp/config";
+
+const google = googleCredentials();
 
 export const auth = betterAuth({
   database: drizzleAdapter(getDb(), { provider: "pg", schema }),
@@ -20,6 +23,32 @@ export const auth = betterAuth({
       process.env.NODE_ENV !== "production"
     ),
   },
+  // Anyone may sign up with Google. They wait until the owner approves them.
+  socialProviders: google
+    ? { google: { ...google, prompt: "select_account" } }
+    : {},
+  account: {
+    accountLinking: {
+      // Seeded accounts never verified their address. This is safe only while
+      // password sign-up is off: a stranger cannot reserve someone's address.
+      requireLocalEmailVerified: false,
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => ({
+          data: {
+            ...user,
+            access:
+              user.emailVerified && isOwnerEmail(user.email)
+                ? "approved"
+                : "pending",
+          },
+        }),
+      },
+    },
+  },
   user: {
     additionalFields: {
       calendarId: { type: "string", required: false },
@@ -27,6 +56,13 @@ export const auth = betterAuth({
       highlightTime: { type: "string", required: false },
       microTime: { type: "string", required: false },
       dueTime: { type: "string", required: false },
+      // Only the owner changes this, through /api/people.
+      access: {
+        type: "string",
+        required: false,
+        input: false,
+        defaultValue: "pending",
+      },
     },
   },
   // Session JWTs would share a signing key with the access tokens below.
