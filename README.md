@@ -82,7 +82,7 @@ There is no password reset email.
 
 1. In [Google Cloud](https://console.cloud.google.com/auth/clients), create an OAuth client of the type **Web application**.
 2. Add the redirect URI `https://your-app.vercel.app/api/auth/callback/google`. For local work, also add `http://localhost:3000/api/auth/callback/google`.
-3. Under **Audience**, choose **External** and publish the app. While it is in testing, only the test users you list can sign in.
+3. Under **Audience**, choose **External** and publish the app, so that any Google account can sign in.
 4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `OWNER_EMAIL`, then deploy again. The Google button shows only when all three are set.
 
 `OWNER_EMAIL` is the address of the account that approves people.
