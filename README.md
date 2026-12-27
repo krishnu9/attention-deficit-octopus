@@ -1,4 +1,4 @@
-# Attention Deficit Octopus
+# Inky ADHD
 
 Inky is a small daily system for ADHD brains.
 It helps you choose one task each day.
