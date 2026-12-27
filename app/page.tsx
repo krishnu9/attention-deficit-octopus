@@ -1,6 +1,27 @@
 import Link from "next/link";
 import { Octopus } from "@/components/octopus";
 import { Below, Section, Sheet, btn } from "@/components/ui";
+import { PROMISE, TAGLINE } from "@/lib/brand";
+
+/** How ADHD can feel, and what Inky does with it. The tour follows the same order. */
+const traits: [string, string][] = [
+  [
+    "Lots of ideas",
+    "Catch each one before it vanishes. It waits in your inbox until you want it.",
+  ],
+  [
+    "Energy that comes and goes",
+    "Say how much you have today, and Inky suggests one thing that fits.",
+  ],
+  [
+    "Hard to start",
+    "Shrink the task to a first step so small that you can just begin.",
+  ],
+  [
+    "Losing track of time",
+    "Focus time is ink that drains down the page, so you can see what is left.",
+  ],
+];
 
 const link = "font-semibold underline underline-offset-4";
 
@@ -11,10 +32,10 @@ export default function HomePage() {
       <Sheet className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div>
           <h1 className="display text-7xl leading-none sm:text-8xl">Inky</h1>
-          <p className="mt-4 max-w-xl text-xl">
-            A small daily system for ADHD brains. Pick one task, make the first
-            step tiny, and start.
+          <p className="display mt-5 max-w-xl text-3xl leading-tight sm:text-4xl">
+            {TAGLINE}
           </p>
+          <p className="mt-3 max-w-xl text-xl">{PROMISE}</p>
           <Link href="/login" className={`${btn} mt-8`}>
             Sign in or ask to join
           </Link>
@@ -25,16 +46,18 @@ export default function HomePage() {
         />
       </Sheet>
       <Below>
-        <Section title="What it does">
-          <ul className="max-w-2xl list-disc space-y-2 pl-5">
-            <li>
-              Helps you choose one thing for today, to fit the energy you have.
-            </li>
-            <li>Turns a task into a first step small enough to begin.</li>
-            <li>Shows focus time as ink that drains from the page.</li>
-            <li>Keeps stray thoughts in an inbox until you want to sort them.</li>
-            <li>Shows what you really did each week. No streaks, no guilt.</li>
-          </ul>
+        <Section title="How it works with you">
+          <dl className="grid max-w-3xl gap-x-10 gap-y-7 sm:grid-cols-2">
+            {traits.map(([trait, help]) => (
+              <div key={trait}>
+                <dt className="display text-xl leading-snug">{trait}</dt>
+                <dd className="mt-1">{help}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-8 max-w-2xl">
+            Each week, Inky shows the work you really did. No streaks, no guilt.
+          </p>
         </Section>
         <Section title="Joining">
           <p className="max-w-2xl">

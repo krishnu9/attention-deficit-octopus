@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { PROMISE, TAGLINE } from "@/lib/brand";
 import { SignedOut } from "@/components/signed-out";
 import {
   BusyButton,
@@ -76,7 +77,8 @@ export function LoginForm({ google }: { google: boolean }) {
   return (
     <SignedOut>
       <h1 className="display text-7xl leading-none sm:text-8xl">Inky</h1>
-      <p className="mt-3 text-xl">Small steps. No guilt. Just show up.</p>
+      <p className="display mt-4 text-3xl leading-tight">{TAGLINE}</p>
+      <p className="mt-2 text-xl">{PROMISE}</p>
       {google ? (
         <>
           <BusyButton

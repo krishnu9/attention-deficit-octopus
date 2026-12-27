@@ -90,6 +90,9 @@ export function Tour({
         <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-5 sm:px-8 py-10">
           <Octopus className="h-40 w-40 sm:h-52 sm:w-52" />
           <h2 className={`${heading} mt-6`}>Hi, I&apos;m Inky.</h2>
+          <p className="display mt-3 text-2xl leading-tight sm:text-3xl">
+            Eight arms. One thing at a time.
+          </p>
           <p className="mt-4 text-xl">
             I help you pick one thing and start it. Let&apos;s set up today
             together, and you&apos;ll see how everything works on the way.
@@ -135,8 +138,8 @@ export function Tour({
                 What&apos;s one thing on your mind?
               </h2>
               <p className="mt-4 text-xl">
-                Big or small. Once it&apos;s written down, you can stop holding
-                it in your head.
+                A busy mind has lots of ideas. Catch one before it vanishes, and
+                you can stop holding it in your head.
               </p>
               <input
                 value={title ?? task?.title ?? ""}
@@ -162,8 +165,8 @@ export function Tour({
                 How much energy do you have?
               </h2>
               <p className="mt-4 text-xl">
-                Pick one and watch the colour. Inky suggests tasks that fit the
-                day you&apos;re having.
+                It comes and goes, so plan around today&apos;s. Pick one, watch
+                the colour change, and Inky suggests tasks that fit.
               </p>
               <EnergyChoices
                 chosen={plan.energy}
@@ -210,8 +213,8 @@ export function Tour({
                 See time as ink.
               </h2>
               <p className="mt-4 text-xl">
-                When you focus, the screen fills with ink. It drains as time
-                passes, so you can feel how much is left.
+                It&apos;s easy to lose track of time. When you focus, the screen
+                fills with ink that drains, so you can see how much is left.
               </p>
               <InkDemo />
               <Moves next="Next" onNext={() => go(5)} onBack={() => go(3)} />
