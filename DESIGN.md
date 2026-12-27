@@ -1,6 +1,6 @@
 ---
 name: Inky
-description: Small steps. No guilt. Just show up.
+description: Make your ADHD work for you.
 colors:
   paper: "oklch(98.5% 0.005 250)"
   card: "oklch(99.4% 0.004 95)"
@@ -99,6 +99,7 @@ Only the change of paper, the falling ink and a pressed key move. All stop with 
 ## Words
 
 - Plain and warm. Say what happened, then what the person can do.
+- ADHD is something to work with, not a problem to fix. Name the trait, then what Inky does with it. Do not call it a superpower.
 - Every question can be skipped, and skipping costs nothing.
 - No streaks, no overdue, no counts of what is left.
 - Do not praise beyond the facts. "12 min of real work. That counts."
