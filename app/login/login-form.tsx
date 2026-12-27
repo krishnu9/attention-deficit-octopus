@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -135,6 +136,14 @@ export function LoginForm({ google }: { google: boolean }) {
           Accounts are invite-only. Ask the owner for access.
         </p>
       )}
+      <p className="mt-6 flex gap-5 text-[0.9375rem]">
+        <Link href="/" className="underline underline-offset-4">
+          About Inky
+        </Link>
+        <Link href="/privacy" className="underline underline-offset-4">
+          Privacy
+        </Link>
+      </p>
     </SignedOut>
   );
 }
