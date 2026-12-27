@@ -75,21 +75,21 @@ const energies = [
     name: "Low",
     detail: "Running on fumes",
     mood: "sleepy",
-    paper: "bg-blue",
+    paper: "bg-low",
   },
   {
     value: "med",
     name: "Medium",
     detail: "Steady enough",
     mood: "awake",
-    paper: "bg-mint",
+    paper: "bg-med",
   },
   {
     value: "high",
     name: "High",
     detail: "Raring to go",
     mood: "happy",
-    paper: "bg-coral",
+    paper: "bg-high",
   },
 ] as const;
 

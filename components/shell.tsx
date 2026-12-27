@@ -9,6 +9,7 @@ import { CaptureForm } from "@/components/capture-form";
 import { FocusView } from "@/components/focus-view";
 import { Icon } from "@/components/icons";
 import { Brand, TabBar, TopLinks } from "@/components/nav";
+import { paintBar } from "@/components/theme";
 import { btnGhost, wrap } from "@/components/ui";
 import { useOfflineSync, useOnline } from "@/components/use-offline";
 import { useNow, useSprint } from "@/components/use-sprint";
@@ -108,14 +109,6 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The papers from globals.css in light and dark, as the browser bar needs them. */
-const sheets = {
-  none: ["#f5d243", "#66460c"],
-  low: ["#91c6e6", "#174365"],
-  med: ["#85ddaf", "#1b4a35"],
-  high: ["#fe927b", "#733024"],
-} as const;
-
 /** Colours the app by the energy set for today. See globals.css. */
 function useEnergyColour() {
   const date = useToday();
@@ -130,11 +123,7 @@ function useEnergyColour() {
     else delete document.documentElement.dataset.energy;
     // The layout reads this before the first paint.
     localStorage.setItem("inky.energy", `${plan.date}:${energy ?? ""}`);
-    // Phones paint the bar above the page in the same paper.
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      const dark = meta.getAttribute("media")?.includes("dark");
-      meta.setAttribute("content", sheets[energy ?? "none"][dark ? 1 : 0]);
-    }
+    paintBar();
   }, [plan, energy]);
 }
 

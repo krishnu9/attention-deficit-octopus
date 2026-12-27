@@ -1,21 +1,25 @@
-/* Hallmark · app screens · genre: playful · theme: Hum · shape: app screen · redesign: full · posture: full-palette · axes: light/display-heavy/chromatic-yellow · signature: today's sheet of coloured paper, torn at the foot, with ink that drains across it · v2.0.0 */
+/* Hallmark · app screens · genre: playful · theme: Hum · shape: app screen · redesign: full · posture: full-palette · axes: light/display-heavy/four-palettes · signature: today's sheet of coloured paper, torn at the foot, with ink that drains across it · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5 · weakest: R, grain and a torn edge on one screen; kept one tear a screen and dropped every card */
 @import "tailwindcss";
 
 /*
- * Inky is ink on coloured paper. The paper follows the energy the person set
- * for the day. The ink never changes, so text stays readable on every sheet.
+ * Inky is ink on coloured paper. The person picks a palette (data-theme) and the
+ * paper follows the energy they set for the day (data-energy).
+ *
+ * The first block runs for every [data-theme] and not only for the page, so a
+ * small piece of one palette can be shown inside another.
  */
-:root {
-  color-scheme: light;
+:root,
+[data-theme] {
+  --hue: 250;
 
-  --paper: oklch(97.5% 0.008 95);
+  --paper: oklch(98.5% 0.005 var(--hue));
   --card: oklch(99.4% 0.004 95);
   --fg: oklch(21% 0.035 262);
   --muted: oklch(45% 0.025 262);
-  --rule: oklch(86% 0.014 95);
+  --rule: oklch(87% 0.012 var(--hue));
   --field: oklch(58% 0.025 262);
-  --edge: oklch(74% 0.03 90);
+  --edge: oklch(72% 0.03 var(--hue));
   --danger: oklch(48% 0.19 27);
 
   /* The main action is a key made of ink. */
@@ -27,13 +31,44 @@
   /* What a timer fills the sheet with. */
   --ink: oklch(24% 0.05 264);
   --ink-fg: oklch(98% 0.01 95);
+}
 
-  /* The four sheets of paper. */
-  --pear: oklch(87% 0.158 95);
-  --blue: oklch(80% 0.072 236);
-  --mint: oklch(83% 0.108 160);
-  --coral: oklch(77% 0.135 33);
-  --sheet: var(--pear);
+/* Four papers in each palette: before the energy is set, then low, medium, high. */
+:root,
+[data-theme="mist"] {
+  --rest: oklch(92.5% 0.016 250);
+  --low: oklch(87% 0.045 275);
+  --med: oklch(90% 0.04 155);
+  --high: oklch(90% 0.045 45);
+}
+
+[data-theme="ink"] {
+  --hue: 262;
+  --rest: oklch(30% 0.06 264);
+  --low: oklch(35% 0.085 285);
+  --med: oklch(37% 0.055 205);
+  --high: oklch(36% 0.085 350);
+}
+
+[data-theme="sea"] {
+  --hue: 200;
+  --rest: oklch(79% 0.055 195);
+  --low: oklch(76% 0.065 270);
+  --med: oklch(82% 0.06 160);
+  --high: oklch(84% 0.075 70);
+}
+
+[data-theme="berry"] {
+  --hue: 350;
+  --rest: oklch(83% 0.065 355);
+  --low: oklch(79% 0.07 300);
+  --med: oklch(85% 0.06 130);
+  --high: oklch(80% 0.1 45);
+}
+
+:root {
+  color-scheme: light;
+  --sheet: var(--rest);
 
   --mask: oklch(0% 0 0);
   --torn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 20' preserveAspectRatio='none'%3E%3Cpath d='M0 0V8.7L9 9.9L18 9.6L27 9.3L36 10.7L41 10.9L48 11.3L60 12.5L69 12.9L81 12.9L90 12.7L97 12.4L106 12.3L118 13.4L130 14.7L139 15.4L148 16.6L160 18.0L167 16.7L179 15.3L184 14.3L193 12.5L200 12.3L205 12.1L217 11.2L226 11.5L238 10.7L243 10.3L252 9.7L261 8.7L270 8.4L279 8.5L288 8.6L300 7.1L307 7.4L316 7.4L323 7.2L330 7.9L342 9.3L349 9.8L356 9.0L363 9.4L372 11.6L384 11.9L389 12.0L394 11.8L406 13.0L411 12.7L418 11.7L430 11.3L435 11.5L442 11.9L447 11.8L454 11.3L463 11.4L468 11.6L473 11.7L485 12.0L497 12.3L506 12.3L511 12.0L518 12.1L527 12.6L532 13.0L541 13.4L546 13.3L551 12.8L558 12.0L567 10.4L572 9.2L579 8.1L584 8.3L593 8.3L600 8.2L609 9.2L618 10.0L627 9.9L632 8.5L637 7.8L646 7.3L658 7.2L665 7.5L672 8.1L681 8.9L693 10.0L700 10.0L712 9.6L717 10.1L722 10.0L729 8.0L734 7.7L743 9.4L750 9.1L759 9.3L766 11.0L771 11.1L776 10.1L781 9.7L788 11.1L795 11.4L804 10.7L813 11.0L820 11.0L832 10.7L837 10.5L842 10.9L849 12.7L856 13.1L863 12.8L872 13.0L879 13.7L891 15.8L898 16.0L905 16.1L912 16.1L924 15.3L929 15.2L941 15.7L950 15.9L962 14.7L974 13.6L983 13.9L995 13.9L1004 13.4L1011 12.9L1020 12.4L1029 13.0L1041 14.0L1048 14.1L1057 13.2L1069 11.6L1078 11.0L1085 10.0L1097 9.4L1104 9.8L1116 8.9L1128 8.4L1133 8.0L1142 8.3L1154 10.8L1159 11.6L1164 12.1L1173 11.8L1182 12.4L1191 13.0L1203 12.4L1208 12.2L1215 12.4L1220 13.0L1225 13.3L1232 12.9L1244 13.2L1251 13.5L1263 14.6L1268 15.1L1277 15.4L1282 15.4L1291 14.2L1300 13.1L1305 13.3L1314 12.7L1319 12.6L1331 11.9L1338 12.0L1345 12.0L1357 11.9L1366 10.1L1375 10.4L1384 11.2L1396 12.4L1405 12.9L1410 12.0L1417 10.7L1426 11.1L1431 10.5L1436 9.2L1440 8.7V0Z'/%3E%3C/svg%3E");
@@ -46,7 +81,10 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
+  }
 
+  :root,
+  [data-theme] {
     --paper: oklch(19% 0.018 262);
     --card: oklch(26% 0.022 262);
     --fg: oklch(95% 0.012 95);
@@ -62,24 +100,49 @@
 
     --ink: oklch(12% 0.03 264);
     --ink-fg: oklch(95% 0.012 95);
+  }
 
-    --pear: oklch(42% 0.082 76);
-    --blue: oklch(37% 0.075 245);
-    --mint: oklch(37% 0.063 162);
-    --coral: oklch(40% 0.098 32);
+  :root,
+  [data-theme="mist"] {
+    --rest: oklch(36% 0.035 255);
+    --low: oklch(37% 0.07 280);
+    --med: oklch(37% 0.055 162);
+    --high: oklch(40% 0.075 40);
+  }
+
+  /* Deep ink is dark already. */
+  [data-theme="ink"] {
+    --rest: oklch(30% 0.06 264);
+    --low: oklch(35% 0.085 285);
+    --med: oklch(37% 0.055 205);
+    --high: oklch(36% 0.085 350);
+  }
+
+  [data-theme="sea"] {
+    --rest: oklch(38% 0.055 200);
+    --low: oklch(37% 0.07 275);
+    --med: oklch(38% 0.06 155);
+    --high: oklch(42% 0.075 65);
+  }
+
+  [data-theme="berry"] {
+    --rest: oklch(38% 0.07 355);
+    --low: oklch(37% 0.08 300);
+    --med: oklch(39% 0.06 130);
+    --high: oklch(41% 0.09 45);
   }
 }
 
 :root[data-energy="low"] {
-  --sheet: var(--blue);
+  --sheet: var(--low);
 }
 
 :root[data-energy="med"] {
-  --sheet: var(--mint);
+  --sheet: var(--med);
 }
 
 :root[data-energy="high"] {
-  --sheet: var(--coral);
+  --sheet: var(--high);
 }
 
 @theme inline {
@@ -96,10 +159,9 @@
   --color-ink: var(--ink);
   --color-ink-fg: var(--ink-fg);
   --color-sheet: var(--sheet);
-  --color-pear: var(--pear);
-  --color-blue: var(--blue);
-  --color-mint: var(--mint);
-  --color-coral: var(--coral);
+  --color-low: var(--low);
+  --color-med: var(--med);
+  --color-high: var(--high);
   --font-sans: var(--font-body), system-ui, sans-serif;
   --font-display: var(--font-title), var(--font-body), system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, monospace;
@@ -170,6 +232,30 @@
   --muted: var(--fg);
   --field: var(--fg);
   background: var(--grain), var(--sheet);
+  color: var(--fg);
+}
+
+/* A sample of a palette, in the chooser. */
+.sheet[data-theme] {
+  --sheet: var(--rest);
+}
+
+/* Deep ink turns it round: pale ink on dark paper, by day as well. */
+:root[data-theme="ink"] .sheet:not([data-theme]),
+.sheet[data-theme="ink"] {
+  color-scheme: dark;
+  --paper: oklch(25% 0.045 262);
+  --card: oklch(40% 0.05 262);
+  --fg: oklch(95% 0.012 95);
+  --rule: oklch(46% 0.04 262);
+  --edge: oklch(16% 0.04 262);
+  --danger: oklch(86% 0.08 25);
+  --primary: var(--fg);
+  --primary-hover: oklch(100% 0.002 95);
+  --primary-edge: oklch(70% 0.02 95);
+  --primary-fg: oklch(21% 0.035 262);
+  --ink: oklch(84% 0.05 264);
+  --ink-fg: oklch(21% 0.035 262);
 }
 
 /* The torn foot of a sheet. The pale line is the core of the paper. */
@@ -306,5 +392,5 @@ html:has(dialog[open]) {
 @property --sheet {
   syntax: "<color>";
   inherits: true;
-  initial-value: oklch(87% 0.158 95);
+  initial-value: oklch(92.5% 0.016 250);
 }

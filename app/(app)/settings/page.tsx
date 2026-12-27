@@ -9,6 +9,7 @@ import { Hint } from "@/components/hint";
 import { InstallHint } from "@/components/install-hint";
 import { useSignOut } from "@/components/nav";
 import { People } from "@/components/people";
+import { ThemeChoices } from "@/components/theme";
 import {
   Below,
   BusyButton,
@@ -168,7 +169,7 @@ export default function SettingsPage() {
           <p
             role="status"
             aria-live="polite"
-            className="rounded-[0.625rem] bg-sheet px-4 py-3 font-medium"
+            className="sheet rounded-[0.625rem] px-4 py-3 font-medium"
           >
             {message}
           </p>
@@ -185,6 +186,13 @@ export default function SettingsPage() {
           >
             {signingOut ? "Signing out" : "Sign out"}
           </BusyButton>
+        </Section>
+
+        <Section title="Colours">
+          <p className="mb-4 text-muted">
+            Kept on this device. The page still changes with your energy.
+          </p>
+          <ThemeChoices />
         </Section>
 
         <People />

@@ -36,7 +36,7 @@ The place in the tour is kept on the device, in `lib/tour.ts`.
 
 ## A day in Inky
 
-1. **Start.** Inky offers a highlight you did not finish, asks for your energy, then suggests one task at a time. The app takes a colour from your energy.
+1. **Start.** Inky offers a highlight you did not finish, asks for your energy, then suggests one task at a time. The app takes a colour from your energy, out of the palette you picked in Settings.
 2. **Begin.** Pick a tiny first step, or press **Make it smaller**. The suggestions come from the words in the title, in `lib/steps.ts`. They do not use AI.
 3. **Focus.** Choose 5, 15, or 25 minutes. The screen drains as time passes. Thoughts you park go to Inbox. Stop early or add time.
 4. **Sort.** Turn brain dump lines into tasks, or let them go. Lines from the last seven days can be brought over.

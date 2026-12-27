@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { DEFAULT_THEME, themes } from "@/lib/themes";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -8,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/today",
     scope: "/",
     display: "standalone",
-    background_color: "#f5d243",
-    theme_color: "#f5d243",
+    background_color: themes[DEFAULT_THEME].bar.rest[0],
+    theme_color: themes[DEFAULT_THEME].bar.rest[0],
     shortcuts: [
       { name: "Capture", url: "/inbox" },
       { name: "Week", url: "/week" },

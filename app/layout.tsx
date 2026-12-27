@@ -4,6 +4,8 @@ import {
   Atkinson_Hyperlegible_Next,
   Caprasimo,
 } from "next/font/google";
+import { ThemeColour } from "@/components/theme";
+import { DEFAULT_THEME, themes } from "@/lib/themes";
 import "./globals.css";
 
 // Drawn for readers who mix up similar letters, so it carries all interface text.
@@ -40,13 +42,21 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5d243" },
-    { media: "(prefers-color-scheme: dark)", color: "#66460c" },
+    {
+      media: "(prefers-color-scheme: light)",
+      color: themes[DEFAULT_THEME].bar.rest[0],
+    },
+    {
+      media: "(prefers-color-scheme: dark)",
+      color: themes[DEFAULT_THEME].bar.rest[1],
+    },
   ],
 };
 
-/** Sets today's colour before the first paint, so it does not flash. */
-const ENERGY_COLOUR = `try{
+/** Sets the palette and today's paper before the first paint, so it does not flash. */
+const FIRST_COLOUR = `try{
+const theme=localStorage.getItem("inky.theme");
+if(theme)document.documentElement.dataset.theme=theme;
 const [date,energy]=(localStorage.getItem("inky.energy")||"").split(":");
 const d=new Date(),p=n=>String(n).padStart(2,"0");
 if(energy&&date===d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()))
@@ -61,7 +71,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${body.variable} ${title.variable} ${code.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <script dangerouslySetInnerHTML={{ __html: ENERGY_COLOUR }} />
+        <script dangerouslySetInnerHTML={{ __html: FIRST_COLOUR }} />
+        <ThemeColour />
         {children}
       </body>
     </html>
