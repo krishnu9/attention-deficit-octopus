@@ -30,7 +30,7 @@ export const hints = {
   goals: "Long-term things and why they matter.",
   projects:
     "Belong to a goal; progress fills as linked tasks are completed.",
-  settings: "Your account, agent keys, and calendar.",
+  settings: "Your account, colours, agent keys, and calendar.",
   agentKeys:
     "Keys let agents read and write your tasks. Copy a key once, then revoke it anytime.",
   connectedApps:

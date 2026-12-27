@@ -33,7 +33,10 @@ const places: [string, string][] = [
   ["Inbox", "Everything you capture waits here until you want it."],
   ["Week", "The real work you did, and what helped."],
   ["Projects", "For things bigger than one task."],
-  ["Settings", "Connect Claude or ChatGPT, or see this tour again."],
+  [
+    "Settings",
+    "Pick your colours, connect Claude or ChatGPT, or see this tour again.",
+  ],
 ];
 
 /**

@@ -98,7 +98,7 @@ export default function InboxPage() {
         {completed ? (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 rounded-[0.625rem] bg-sheet py-1.5 pl-4 pr-1.5"
+            className="flex items-center justify-between gap-3 sheet rounded-[0.625rem] py-1.5 pl-4 pr-1.5"
           >
             <span className="min-w-0 break-words">Done: {completed.title}</span>
             <button

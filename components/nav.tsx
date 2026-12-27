@@ -109,7 +109,7 @@ export function TabBar() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`relative flex h-12 items-center justify-center rounded-[0.625rem] text-[0.9375rem] font-semibold focus-visible:-outline-offset-2 max-[22rem]:text-sm ${
-                  active ? "bg-sheet" : ""
+                  active ? "sheet" : ""
                 }`}
               >
                 {name}
