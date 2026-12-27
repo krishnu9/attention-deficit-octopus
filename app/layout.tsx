@@ -5,6 +5,7 @@ import {
   Caprasimo,
 } from "next/font/google";
 import { ThemeColour } from "@/components/theme";
+import { PROMISE, TAGLINE } from "@/lib/brand";
 import { DEFAULT_THEME, themes } from "@/lib/themes";
 import "./globals.css";
 
@@ -30,7 +31,7 @@ const code = Atkinson_Hyperlegible_Mono({
 
 export const metadata: Metadata = {
   title: "Inky",
-  description: "A tiny daily system for ADHD brains.",
+  description: `${TAGLINE} ${PROMISE}`,
   appleWebApp: {
     capable: true,
     title: "Inky",

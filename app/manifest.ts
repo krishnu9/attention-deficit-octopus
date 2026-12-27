@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { PROMISE, TAGLINE } from "@/lib/brand";
 import { DEFAULT_THEME, themes } from "@/lib/themes";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Inky",
     short_name: "Inky",
-    description: "A tiny daily system for ADHD brains.",
+    description: `${TAGLINE} ${PROMISE}`,
     start_url: "/today",
     scope: "/",
     display: "standalone",

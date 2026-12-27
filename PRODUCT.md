@@ -45,7 +45,8 @@ The product gives agents and the dashboard the same data through one REST API. A
 ## Brand Commitments
 
 - App name: Inky. Repository name: Attention Deficit Octopus.
-- Tagline: "Small steps. No guilt. Just show up."
+- Tagline: "Make your ADHD work for you." Then: "Inky turns a busy mind into one clear next step." Both live in `lib/brand.ts`.
+- The tour opens with "Eight arms. One thing at a time."
 - Voice is calm, direct, and free of guilt. Do not shame the user for missed days.
 - The `?` hints are part of the product's teaching model and must stay.
 
