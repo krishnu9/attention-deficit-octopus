@@ -79,6 +79,7 @@ One question at a time. Today never shows a list to weigh up unless the person a
 - `Octopus`: `awake`, `sleepy`, or `happy`. It is decoration, so the text beside it must carry the meaning. It never looks sad.
 - `FullScreen`: focus, closing the day, and the tour for new people. Nothing else takes over the screen. It is a native dialog, so Escape and focus work.
 - `SignedOut`: login, waiting for approval, and connecting an app.
+- `/` and `/privacy` are public and use `Sheet` and `Below`, like the pages of the app.
 - `Hint`: the `?` beside a label. Text lives in `lib/hints.ts`.
 
 ## The tour

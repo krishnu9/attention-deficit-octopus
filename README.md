@@ -85,6 +85,9 @@ There is no password reset email.
 3. Under **Audience**, choose **External** and publish the app, so that any Google account can sign in.
 4. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `OWNER_EMAIL`, then deploy again. The Google button shows only when all three are set.
 
+Google asks for a home page and a privacy policy before you can publish. Use `/` and `/privacy`.
+Both are public. Read `app/privacy/page.tsx` and keep it true when the app stores or shares something new.
+
 `OWNER_EMAIL` is the address of the account that approves people.
 The owner sees **People** in Settings, and a dot on Settings when someone is waiting.
 There is no email when someone signs up.
