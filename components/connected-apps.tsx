@@ -3,13 +3,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Hint } from "@/components/hint";
-import {
-  LoadError,
-  Section,
-  Skeleton,
-  btnGhost,
-  btnQuiet,
-} from "@/components/ui";
+import { LoadError, Part, Skeleton, btnGhost, btnQuiet } from "@/components/ui";
 import { api, fetcher } from "@/lib/client";
 import { MCP_PATH } from "@/lib/mcp/config";
 import type { Connection } from "@/lib/mcp/connections";
@@ -69,7 +63,7 @@ export function ConnectedApps() {
   }
 
   return (
-    <Section title="Claude and ChatGPT" hint={<Hint k="connectedApps" />}>
+    <Part title="Claude and ChatGPT" hint={<Hint k="connectedApps" />}>
       <div className="divide-y divide-rule" aria-busy={!data && !error}>
         {!data && !error ? <Skeleton className="h-11 w-full" /> : null}
         {error && !data ? (
@@ -132,6 +126,6 @@ export function ConnectedApps() {
           </ol>
         </details>
       ))}
-    </Section>
+    </Part>
   );
 }

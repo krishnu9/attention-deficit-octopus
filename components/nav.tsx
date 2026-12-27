@@ -19,10 +19,9 @@ const links = [
 ];
 
 /** Tells the owner that someone waits for approval. A dot, not a count. */
-function WaitingDot({ href }: { href: string }) {
-  const { people } = usePeople();
-  if (href !== "/settings") return null;
-  if (!people?.some((person) => person.access === "pending")) return null;
+export function WaitingDot() {
+  const { waiting } = usePeople();
+  if (!waiting) return null;
   return (
     <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary">
       <span className="sr-only">Someone is waiting for approval</span>
@@ -59,7 +58,9 @@ export function Brand() {
   return (
     <Link href="/today" className="flex items-center gap-2 rounded-[0.625rem]">
       <Octopus className="h-11 w-11" />
-      <span className="display text-3xl leading-none">Inky</span>
+      <span className="display text-3xl leading-none max-[22rem]:sr-only">
+        Inky
+      </span>
     </Link>
   );
 }
@@ -82,7 +83,7 @@ export function TopLinks() {
                 }`}
               >
                 {name}
-                <WaitingDot href={href} />
+                {href === "/settings" ? <WaitingDot /> : null}
               </Link>
             </li>
           );
@@ -114,7 +115,7 @@ export function TabBar() {
               >
                 {name}
                 <span className="absolute right-1 top-1.5 flex">
-                  <WaitingDot href={href} />
+                  {href === "/settings" ? <WaitingDot /> : null}
                 </span>
               </Link>
             </li>

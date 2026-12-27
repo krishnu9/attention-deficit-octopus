@@ -35,7 +35,7 @@ const places: [string, string][] = [
   ["Projects", "For things bigger than one task."],
   [
     "Settings",
-    "Pick your colours, connect Claude or ChatGPT, or see this tour again.",
+    "Pick your colours, or connect your calendar, Claude or ChatGPT.",
   ],
 ];
 
@@ -103,7 +103,8 @@ export function Tour({
             </button>
           </div>
           <p className="mt-6">
-            Five short steps. You can see it again from Settings.
+            Five short steps. You can see it again from your profile, at the top
+            right.
           </p>
         </div>
       </FullScreen>

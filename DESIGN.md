@@ -68,6 +68,8 @@ One question at a time. Today never shows a list to weigh up unless the person a
 - `Sheet` or `PageHeader` first, then `Below`. One sheet and one tear on a page.
 - `wrap` sets the width: 1152px at most, 20px gutters on a phone and 32px above.
 - `Section` puts its heading in the left margin from 1024px, and above the content on smaller screens.
+- Settings shows one topic at a time. From 1024px the topics are named in the left margin. Below that `/settings` is the list, with what each topic is set to now, and a topic is a page that leads back to it.
+- A topic is something people come to change. Five is plenty, so a new setting joins a topic before it gets one of its own. An action that is not a setting does not belong there.
 - No cards. Rows are parted by a thin rule, sections by space.
 - From 1024px the pages are named along the top. Below that they are in a bar at the bottom, in words, not icons.
 
@@ -83,11 +85,14 @@ One question at a time. Today never shows a list to weigh up unless the person a
 - `FullScreen`: focus, closing the day, and the tour for new people. Nothing else takes over the screen. It is a native dialog, so Escape and focus work.
 - `SignedOut`: login, waiting for approval, and connecting an app.
 - `/` and `/privacy` are public and use `Sheet` and `Below`, like the pages of the app.
+- `ProfileMenu`: who is signed in, `Sign out` and the tour. It is in the top bar on every size, and its icon is the one place where an icon stands without a word.
+- `Notice`: what just happened, beside the control that did it.
+- `Part`: a named part inside a topic of Settings.
 - `Hint`: the `?` beside a label. Text lives in `lib/hints.ts`.
 
 ## The tour
 
-- It opens on Today for an account with no tasks, and again from Settings.
+- It opens on Today for an account with no tasks, and again from the profile menu.
 - People learn by doing. Each step uses the real control and saves the real answer, so the tour ends with the first day set up.
 - Keep it to five steps. A new feature gets a line on the last step or a `?` hint, not a step of its own.
 - No arrows or bubbles over the app. They ask people to read about a screen instead of using it.

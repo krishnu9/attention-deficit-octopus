@@ -24,7 +24,7 @@ The product gives agents and the dashboard the same data through one REST API. A
 - Without a connection the app opens and accepts captures. All other data needs a connection.
 - The dashboard refreshes on save and when the tab regains focus. It has no push update.
 - A daily flow starts with an unfinished highlight, energy, and one suggested task. It moves to a tiny first step and a visible countdown. It ends with an optional close: what happened, what helped, and one thing for tomorrow.
-- A new account gets a five-step tour that sets up its first day. It can be skipped, and Settings opens it again.
+- A new account gets a five-step tour that sets up its first day. It can be skipped, and the profile menu opens it again.
 - "Just one thing" mode hides everything except the highlight.
 - A weekly flow uses focus minutes, highlights done, what helped, time estimate, and a written review.
 - Agents call the API with a bearer key that the user creates in Settings.
