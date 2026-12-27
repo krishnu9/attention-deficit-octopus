@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+
 /** Page width and gutters. Everything on a page lines up to this. */
 export const wrap =
   "mx-auto w-full max-w-6xl pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:px-8";
@@ -147,22 +150,64 @@ export function ErrorText({ children }: { children: React.ReactNode }) {
   ) : null;
 }
 
+/** What just happened, on a slip of today's paper. */
+export function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      role="status"
+      className="sheet mt-4 max-w-2xl rounded-[0.625rem] px-4 py-3 font-medium empty:hidden"
+    >
+      {children}
+    </p>
+  );
+}
+
+/** A named part inside a topic of Settings. */
+export function Part({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section>
+      <h3 className="mb-2 text-lg font-semibold">
+        {title}
+        {hint}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
 /** The sheet with a page's name on it. `children` sit under the name. */
 export function PageHeader({
   title,
   note,
   hint,
   aside,
+  back,
   children,
 }: {
   title: string;
   note?: string;
   hint?: React.ReactNode;
   aside?: React.ReactNode;
+  /** The page that this one was opened from. */
+  back?: { href: string; name: string };
   children?: React.ReactNode;
 }) {
   return (
     <Sheet>
+      {back ? (
+        <Link href={back.href} className={`${btnQuiet} -ml-2.5 mb-2`}>
+          <Icon name="back" className="h-5 w-5" />
+          {back.name}
+        </Link>
+      ) : null}
       <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
           <h1 className={pageTitle}>

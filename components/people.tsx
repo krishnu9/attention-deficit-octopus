@@ -2,19 +2,24 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { Hint } from "@/components/hint";
-import { Section, btnGhost, btnQuiet } from "@/components/ui";
+import { Skeleton, btnGhost, btnQuiet } from "@/components/ui";
 import type { Access, Person } from "@/lib/access";
 import { authClient } from "@/lib/auth-client";
 import { api, fetcher } from "@/lib/client";
 
 /** Everyone with an account. Null for anyone but the owner. */
 export function usePeople() {
-  const { data, mutate } = useSWR<{ people: Person[] | null }>(
+  const { data, error, mutate } = useSWR<{ people: Person[] | null }>(
     "/api/people",
     fetcher,
   );
-  return { people: data?.people ?? null, reload: mutate };
+  const people = data?.people ?? null;
+  return {
+    people,
+    loading: !data && !error,
+    waiting: people?.some((person) => person.access === "pending") ?? false,
+    reload: mutate,
+  };
 }
 
 const done: Record<Access, string> = {
@@ -25,11 +30,14 @@ const done: Record<Access, string> = {
 
 /** Shown to the owner only. Waiting people come first. */
 export function People() {
-  const { people, reload } = usePeople();
+  const { people, loading, reload } = usePeople();
   const { data: session } = authClient.useSession();
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
-  if (!people) return null;
+  if (loading) return <Skeleton className="h-11 w-full" />;
+  if (!people) {
+    return <p className="text-muted">Only the owner can see this.</p>;
+  }
 
   const others = people.filter((person) => person.id !== session?.user.id);
   const waiting = others.filter((person) => person.access === "pending");
@@ -82,7 +90,7 @@ export function People() {
   );
 
   return (
-    <Section title="People" hint={<Hint k="people" />}>
+    <>
       {waiting.length ? (
         <ul className="-mt-2 divide-y divide-rule">
           {waiting.map((person) =>
@@ -119,6 +127,6 @@ export function People() {
           </ul>
         </details>
       ) : null}
-    </Section>
+    </>
   );
 }

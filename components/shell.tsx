@@ -9,6 +9,7 @@ import { CaptureForm } from "@/components/capture-form";
 import { FocusView } from "@/components/focus-view";
 import { Icon } from "@/components/icons";
 import { Brand, TabBar, TopLinks } from "@/components/nav";
+import { ProfileMenu } from "@/components/profile-menu";
 import { paintBar } from "@/components/theme";
 import { btnGhost, wrap } from "@/components/ui";
 import { useOfflineSync, useOnline } from "@/components/use-offline";
@@ -58,7 +59,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <header className="sheet sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
         {bare ? null : (
           <div
-            className={`${wrap} flex h-17 items-center justify-between gap-6 lg:h-20`}
+            className={`${wrap} flex h-17 items-center justify-between gap-3 sm:gap-4 lg:h-20 lg:gap-6`}
           >
             <Brand />
             <TopLinks />
@@ -69,7 +70,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 aria-controls="quick-capture"
                 aria-keyshortcuts="c"
                 onClick={toggleCapture}
-                className={btnGhost}
+                className={`${btnGhost} ml-auto`}
               >
                 <Icon name={capturing ? "close" : "plus"} />
                 {capturing ? "Close" : "Capture"}
@@ -78,6 +79,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 </kbd>
               </button>
             ) : null}
+            <ProfileMenu />
           </div>
         )}
 

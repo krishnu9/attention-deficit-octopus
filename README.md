@@ -22,7 +22,7 @@ You can connect Google Calendar for reminders.
 | **Inbox** | Quick capture and triage. Open a task to change anything about it. |
 | **Week** | Focus time, highlights, what helped, time estimate, and weekly review. |
 | **Projects** | Goals and projects with progress bars. |
-| **Settings** | Account, password, agent keys, and calendar. The owner also approves people here. |
+| **Settings** | Colours, calendar, AI apps and agent keys, and account, one topic at a time. The owner also approves people here. |
 
 Every screen has tappable `?` hints.
 
@@ -31,7 +31,7 @@ Every screen has tappable `?` hints.
 An account with no tasks sees a five-step tour on Today.
 It sets up the first day with real answers: one task, energy, and a tiny first step.
 It also lets you try ten seconds of the countdown.
-Skip it at any step. To see it again, open **Settings** and press **Show me around**.
+Skip it at any step. To see it again, open your profile at the top right and press **Show me around**.
 The place in the tour is kept on the device, in `lib/tour.ts`.
 
 ## A day in Inky
@@ -75,7 +75,8 @@ Anyone can sign up with Google, but a new account waits until the owner approves
 Until then it sees one page, and the API, agent keys, and connected apps refuse it.
 Password sign-up is off. The seed script creates password accounts, already approved.
 A person with a password account can also use Google with the same address. Both open the same account.
-You can change the password in Settings.
+Sign out from the profile menu at the top right, or in **Settings**, under **Account**.
+You can change the password there too.
 There is no password reset email.
 
 ### Google sign-up
@@ -111,7 +112,7 @@ Each deploy gets a new cache from `VERCEL_GIT_COMMIT_SHA`.
 ## Claude and ChatGPT
 
 Inky is also an MCP server, so an AI app can work with your tasks directly.
-The address is `https://your-app.vercel.app/api/mcp`. Settings has a button that copies it.
+The address is `https://your-app.vercel.app/api/mcp`. **Settings**, under **AI apps**, has a button that copies it.
 
 - **Claude:** In Settings, open Connectors and add a custom connector. Paste the address, then press **Connect**.
 - **ChatGPT:** On the web, turn on developer mode. In Plugins, add a custom MCP server. Paste the address and choose OAuth.
@@ -135,7 +136,7 @@ Sign-in needs HTTPS or `localhost`, and `BETTER_AUTH_URL` must match the address
 
 ## Agent API
 
-Create a key in **Settings**.
+Create a key in **Settings**, under **AI apps**.
 Send the key in the header:
 
 ```
@@ -195,7 +196,7 @@ To connect Google Calendar:
 3. Create a JSON key.
 4. Share your calendar with the service account. Use the permission "Make changes to events".
 5. Add `GOOGLE_SERVICE_ACCOUNT_JSON` in Vercel.
-6. Set the calendar ID and times in **Settings**.
+6. Set the calendar ID and times in **Settings**, under **Calendar**.
 7. Press **Test calendar**.
 
 The app creates three event types:

@@ -3,7 +3,18 @@
 // API responses are never cached.
 
 const CACHE = `inky-${new URL(self.location.href).searchParams.get("v")}`;
-const PAGES = ["/today", "/inbox", "/week", "/projects", "/settings"];
+const PAGES = [
+  "/today",
+  "/inbox",
+  "/week",
+  "/projects",
+  "/settings",
+  "/settings/colours",
+  "/settings/calendar",
+  "/settings/ai-apps",
+  "/settings/account",
+  "/settings/people",
+];
 const PAGE_TIMEOUT_MS = 4000;
 
 async function precache() {
