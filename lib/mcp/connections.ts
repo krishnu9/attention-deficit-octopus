@@ -5,6 +5,7 @@ import {
   oauthClient,
   oauthConsent,
   oauthRefreshToken,
+  user,
 } from "../db/schema";
 import { WRITE_SCOPE } from "./config";
 
@@ -45,7 +46,8 @@ export async function listConnections(userId: string): Promise<Connection[]> {
 
 /**
  * Access tokens are signed and stay valid for an hour. Checking the consent on
- * each request makes a disconnect, or a cut to read-only, work at once.
+ * each request makes a disconnect, or a cut to read-only, work at once. So does
+ * checking that the person still has access to Inky.
  */
 export async function connectionScopes(
   userId: string,
@@ -55,8 +57,10 @@ export async function connectionScopes(
   const [row] = await getDb()
     .select({ scopes: oauthConsent.scopes, createdAt: oauthConsent.createdAt })
     .from(oauthConsent)
+    .innerJoin(user, eq(user.id, oauthConsent.userId))
     .where(
       and(
+        eq(user.access, "approved"),
         eq(oauthConsent.userId, userId),
         eq(oauthConsent.clientId, clientId),
       ),

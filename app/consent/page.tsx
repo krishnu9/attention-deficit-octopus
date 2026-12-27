@@ -2,6 +2,7 @@ import { verifyOAuthQueryParams } from "@better-auth/oauth-provider";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect as redirectTo } from "next/navigation";
 import { Suspense } from "react";
 import { Octopus } from "@/components/octopus";
 import { Skeleton, pageTitle } from "@/components/ui";
@@ -29,6 +30,9 @@ async function verifiedRequest(search: Awaited<Search>) {
 }
 
 async function Consent({ search }: { search: Search }) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (session && session.user.access !== "approved") redirectTo("/pending");
+
   const request = await verifiedRequest(await search);
   const clientId = request?.get("client_id");
   const client = clientId

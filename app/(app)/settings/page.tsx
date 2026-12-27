@@ -8,6 +8,7 @@ import { ConnectedApps } from "@/components/connected-apps";
 import { Hint } from "@/components/hint";
 import { InstallHint } from "@/components/install-hint";
 import { useSignOut } from "@/components/nav";
+import { People } from "@/components/people";
 import {
   BusyButton,
   Card,
@@ -39,6 +40,7 @@ export default function SettingsPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [loadingKeys, setLoadingKeys] = useState(true);
+  const [hasPassword, setHasPassword] = useState(false);
   const [passwords, setPasswords] = useState({
     currentPassword: "",
     newPassword: "",
@@ -55,6 +57,12 @@ export default function SettingsPage() {
 
   useEffect(() => {
     void loadKeys();
+    // People who signed up with Google have no password to change.
+    void authClient.listAccounts().then(({ data }) =>
+      setHasPassword(
+        data?.some(({ providerId }) => providerId === "credential") ?? false,
+      ),
+    );
   }, []);
 
   async function createKey(event: React.FormEvent) {
@@ -174,6 +182,8 @@ export default function SettingsPage() {
           {signingOut ? "Signing out" : "Sign out"}
         </BusyButton>
       </Card>
+
+      <People />
 
       <Card>
         <h2 className={sectionTitle}>Tour</h2>
@@ -323,43 +333,45 @@ export default function SettingsPage() {
         </form>
       </Card>
 
-      <Card>
-        <h2 className={sectionTitle}>Change password</h2>
-        <form onSubmit={changePassword} className="mt-3 space-y-2">
-          <input
-            type="password"
-            value={passwords.currentPassword}
-            onChange={(event) =>
-              setPasswords({
-                ...passwords,
-                currentPassword: event.target.value,
-              })
-            }
-            placeholder="Current password"
-            aria-label="Current password"
-            autoComplete="current-password"
-            className={input}
-          />
-          <input
-            type="password"
-            value={passwords.newPassword}
-            onChange={(event) =>
-              setPasswords({ ...passwords, newPassword: event.target.value })
-            }
-            placeholder="New password"
-            aria-label="New password"
-            autoComplete="new-password"
-            className={input}
-          />
-          <BusyButton
-            className={btnGhost}
-            busy={busy === "password"}
-            type="submit"
-          >
-            {busy === "password" ? "Changing" : "Change password"}
-          </BusyButton>
-        </form>
-      </Card>
+      {hasPassword ? (
+        <Card>
+          <h2 className={sectionTitle}>Change password</h2>
+          <form onSubmit={changePassword} className="mt-3 space-y-2">
+            <input
+              type="password"
+              value={passwords.currentPassword}
+              onChange={(event) =>
+                setPasswords({
+                  ...passwords,
+                  currentPassword: event.target.value,
+                })
+              }
+              placeholder="Current password"
+              aria-label="Current password"
+              autoComplete="current-password"
+              className={input}
+            />
+            <input
+              type="password"
+              value={passwords.newPassword}
+              onChange={(event) =>
+                setPasswords({ ...passwords, newPassword: event.target.value })
+              }
+              placeholder="New password"
+              aria-label="New password"
+              autoComplete="new-password"
+              className={input}
+            />
+            <BusyButton
+              className={btnGhost}
+              busy={busy === "password"}
+              type="submit"
+            >
+              {busy === "password" ? "Changing" : "Change password"}
+            </BusyButton>
+          </form>
+        </Card>
+      ) : null}
     </div>
   );
 }

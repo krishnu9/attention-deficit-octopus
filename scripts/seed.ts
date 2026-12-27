@@ -1,4 +1,4 @@
-import { isNull } from "drizzle-orm";
+import { eq, isNull } from "drizzle-orm";
 import { auth } from "../lib/auth";
 import { getDb } from "../lib/db";
 import {
@@ -7,6 +7,7 @@ import {
   projects,
   sprints,
   tasks,
+  user,
   weeklyReviews,
 } from "../lib/db/schema";
 
@@ -29,6 +30,9 @@ async function main() {
 
   const userId = result.user.id;
   const db = getDb();
+
+  // Whoever can run this script does not need approval.
+  await db.update(user).set({ access: "approved" }).where(eq(user.id, userId));
 
   // Claim any rows created before accounts existed.
   await db.update(goals).set({ userId }).where(isNull(goals.userId));

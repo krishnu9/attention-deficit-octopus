@@ -19,6 +19,13 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!session) return NextResponse.redirect(new URL("/login", request.url));
+
+  const approved = session.user.access === "approved";
+  if (approved === (pathname === "/pending")) {
+    return NextResponse.redirect(
+      new URL(approved ? "/today" : "/pending", request.url),
+    );
+  }
   return NextResponse.next();
 }
 
@@ -26,6 +33,7 @@ export const config = {
   matcher: [
     "/",
     "/login",
+    "/pending",
     "/today/:path*",
     "/inbox/:path*",
     "/week/:path*",

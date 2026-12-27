@@ -26,6 +26,9 @@ export const user = pgTable("user", {
   highlightTime: text("highlight_time"),
   microTime: text("micro_time"),
   dueTime: text("due_time"),
+  access: text("access", { enum: ["pending", "approved", "declined"] })
+    .default("pending")
+    .notNull(),
 });
 
 export const session = pgTable(
