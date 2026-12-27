@@ -9,13 +9,14 @@ import { Icon } from "@/components/icons";
 import { Octopus } from "@/components/octopus";
 import { TaskEditor } from "@/components/task-editor";
 import {
+  Below,
   ErrorText,
   LoadError,
   PageHeader,
+  Section,
   Skeleton,
   btnGhost,
   btnQuiet,
-  card,
   sectionTitle,
 } from "@/components/ui";
 import { usePendingCaptures } from "@/components/use-offline";
@@ -46,7 +47,7 @@ export default function InboxPage() {
   }
 
   const rows = (tasks: Task[], actions: (task: Task) => React.ReactNode) => (
-    <ul className="mt-2 divide-y divide-border">
+    <ul className="-mt-2 divide-y divide-rule">
       {tasks.map((task) => (
         <TaskRow
           key={task.id}
@@ -74,99 +75,99 @@ export default function InboxPage() {
     </button>
   );
 
-  const empty =
-    !isLoading && !loadError && !inbox.length && !active.length;
+  const empty = !isLoading && !loadError && !inbox.length && !active.length;
 
   return (
-    <div className="space-y-5">
-      <PageHeader title="Inbox" hint={<Hint k="inbox" />}>
-        Catch it now. Decide later.
+    <>
+      <PageHeader
+        title="Inbox"
+        note="Catch it now. Decide later."
+        hint={<Hint k="inbox" />}
+      >
+        <div className="mt-7 max-w-3xl">
+          <CaptureForm />
+        </div>
       </PageHeader>
 
-      <CaptureForm />
+      <Below>
+        {loadError ? (
+          <LoadError message="Could not load tasks." onRetry={refresh} />
+        ) : null}
+        <ErrorText>{error}</ErrorText>
 
-      {loadError ? (
-        <LoadError message="Could not load tasks." onRetry={refresh} />
-      ) : null}
-      <ErrorText>{error}</ErrorText>
-
-      {completed ? (
-        <div
-          role="status"
-          className="flex items-center justify-between gap-3 rounded-xl bg-tint py-1.5 pl-4 pr-1.5"
-        >
-          <span className="min-w-0 break-words">Done: {completed.title}</span>
-          <button
-            type="button"
-            className={btnQuiet}
-            onClick={() => undoComplete(completed)}
+        {completed ? (
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-[0.625rem] bg-sheet py-1.5 pl-4 pr-1.5"
           >
-            Undo
-          </button>
-        </div>
-      ) : null}
+            <span className="min-w-0 break-words">Done: {completed.title}</span>
+            <button
+              type="button"
+              className={btnQuiet}
+              onClick={() => undoComplete(completed)}
+            >
+              Undo
+            </button>
+          </div>
+        ) : null}
 
-      {pending.length > 0 ? (
-        <section className={card}>
-          <h2 className={sectionTitle}>Saved on this device</h2>
-          <ul className="mt-2 space-y-2">
-            {pending.map((item) => (
-              <li key={item.id}>{item.title}</li>
+        {pending.length > 0 ? (
+          <Section title="Saved on this device">
+            <ul className="space-y-2 text-lg">
+              {pending.map((item) => (
+                <li key={item.id}>{item.title}</li>
+              ))}
+            </ul>
+            <p className="mt-3 text-muted">
+              These go to your inbox when you are back online.
+            </p>
+          </Section>
+        ) : null}
+
+        {isLoading ? (
+          <div className="space-y-3" aria-busy="true">
+            <Skeleton className="h-28 w-full" />
+            <Skeleton className="h-28 w-full" />
+          </div>
+        ) : null}
+
+        {empty ? (
+          <section className="flex items-center gap-6 py-6">
+            <Octopus mood="happy" className="h-28 w-28 shrink-0" />
+            <p className="max-w-sm text-xl">
+              Nothing waiting. Write down whatever pops up.
+            </p>
+          </section>
+        ) : null}
+
+        {inbox.length ? (
+          <Section title="New">
+            {rows(inbox, (task) => (
+              <>
+                {move(task, "active", "I'll do this")}
+                {move(task, "someday", "Someday")}
+              </>
             ))}
-          </ul>
-          <p className="mt-2 text-sm text-muted">
-            These go to your inbox when you are back online.
-          </p>
-        </section>
-      ) : null}
+          </Section>
+        ) : null}
 
-      {isLoading ? (
-        <div className="space-y-3" aria-busy="true">
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-        </div>
-      ) : null}
+        {active.length ? (
+          <Section title="Ready" hint={<Hint k="activate" />}>
+            {rows(active, () => null)}
+          </Section>
+        ) : null}
 
-      {empty ? (
-        <section className="flex flex-col items-center gap-3 py-12 text-center">
-          <Octopus mood="happy" className="h-20 w-20" />
-          <p className="text-lg text-muted">
-            Nothing waiting. Write down whatever pops up.
-          </p>
-        </section>
-      ) : null}
-
-      {inbox.length ? (
-        <section className={card}>
-          <h2 className={sectionTitle}>New</h2>
-          {rows(inbox, (task) => (
-            <>
-              {move(task, "active", "I'll do this")}
-              {move(task, "someday", "Someday")}
-            </>
-          ))}
-        </section>
-      ) : null}
-
-      {active.length ? (
-        <section className={card}>
-          <h2 className={`${sectionTitle} flex items-center`}>
-            Ready <Hint k="activate" />
-          </h2>
-          {rows(active, () => null)}
-        </section>
-      ) : null}
-
-      {someday.length ? (
-        <details className={card}>
-          <summary className={sectionTitle}>Someday</summary>
-          <p className="mt-1 text-muted">
-            Parked here so you don&apos;t have to hold on to it.
-          </p>
-          {rows(someday, (task) => move(task, "inbox", "Bring back"))}
-        </details>
-      ) : null}
-    </div>
+        {someday.length ? (
+          <details className="border-t border-rule pt-8 lg:pl-70">
+            <summary className={sectionTitle}>Someday</summary>
+            <p className="mb-6 mt-2 text-muted">
+              Parked here so you don&apos;t have to hold on to it.
+            </p>
+            {rows(someday, (task) => move(task, "inbox", "Bring back"))}
+          </details>
+        ) : null}
+      </Below>
+    </>
   );
 }
 
@@ -188,7 +189,7 @@ function TaskRow({
   onDelete: (id: string) => void;
 }) {
   return (
-    <li className="py-2">
+    <li className="py-2.5">
       <div className="flex flex-wrap items-center gap-x-1">
         <button
           type="button"
@@ -196,7 +197,7 @@ function TaskRow({
           aria-label={`Complete ${task.title}`}
           className="group -ml-2.5 grid h-11 w-11 shrink-0 place-items-center self-start rounded-full"
         >
-          <span className="grid h-6 w-6 place-items-center rounded-full border-2 border-field text-transparent transition-colors group-hover:border-accent group-hover:text-accent">
+          <span className="grid h-7 w-7 place-items-center rounded-full border-2 border-field text-transparent transition-colors group-hover:border-fg group-hover:bg-fg group-hover:text-paper">
             <Icon name="check" className="h-4 w-4" />
           </span>
         </button>
@@ -205,10 +206,10 @@ function TaskRow({
           onClick={onToggle}
           aria-expanded={open}
           aria-label={`${open ? "Close" : "Edit"} ${task.title}`}
-          className="flex min-h-11 min-w-48 flex-1 items-center gap-2 rounded-xl py-1.5 text-left"
+          className="flex min-h-11 min-w-48 flex-1 items-center gap-2 rounded-[0.625rem] py-1.5 text-left"
         >
           <span className="min-w-0 flex-1">
-            <span className="block break-words text-lg font-medium leading-snug">
+            <span className="block break-words text-xl font-medium leading-snug">
               {task.title}
             </span>
             <TaskMeta task={task} />
@@ -246,8 +247,12 @@ function TaskMeta({ task }: { task: Task }) {
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
-    <span className="block break-words text-sm text-muted">
-      {parts.join(" · ")}
+    <span className="mt-0.5 flex flex-wrap gap-x-5 text-[0.9375rem] text-muted">
+      {parts.map((part) => (
+        <span key={part} className="min-w-0 break-words">
+          {part}
+        </span>
+      ))}
     </span>
   );
 }

@@ -6,12 +6,12 @@ import { clock, countdown } from "@/lib/countdown";
 import { TOUR_DONE, TOUR_STEPS, tourAt } from "@/lib/tour";
 import { FirstStep } from "@/components/first-step";
 import { FullScreen } from "@/components/full-screen";
-import { Icon, type IconName } from "@/components/icons";
 import { Octopus } from "@/components/octopus";
 import { EnergyChoices } from "@/components/start-day";
 import {
   BusyButton,
   ErrorText,
+  bigTitle,
   btn,
   btnGhost,
   btnQuiet,
@@ -23,19 +23,17 @@ import { useNow } from "@/components/use-sprint";
 const EXAMPLE = "Tidy the kitchen";
 const DEMO_SECONDS = 10;
 
-const heading =
-  "font-display text-4xl font-bold leading-tight tracking-tight text-balance outline-none sm:text-5xl";
+const heading = `${bigTitle} outline-none`;
 
-const places: [IconName, string, string][] = [
+const places: [string, string][] = [
   [
-    "today",
     "Today",
     "Your one thing, and a brain dump for the noise. Too much? Press Just one thing.",
   ],
-  ["inbox", "Inbox", "Everything you capture waits here until you want it."],
-  ["week", "Week", "The real work you did, and what helped."],
-  ["projects", "Projects", "For things bigger than one task."],
-  ["settings", "Settings", "Connect Claude or ChatGPT, or see this tour again."],
+  ["Inbox", "Everything you capture waits here until you want it."],
+  ["Week", "The real work you did, and what helped."],
+  ["Projects", "For things bigger than one task."],
+  ["Settings", "Connect Claude or ChatGPT, or see this tour again."],
 ];
 
 /**
@@ -86,14 +84,14 @@ export function Tour({
   if (step === 0) {
     return (
       <FullScreen label="Welcome to Inky" onClose={leave}>
-        <div className="mx-auto flex min-h-full max-w-xl flex-col justify-center px-5 py-10">
-          <Octopus className="h-28 w-28" />
+        <div className="mx-auto flex min-h-full max-w-3xl flex-col justify-center px-5 sm:px-8 py-10">
+          <Octopus className="h-40 w-40 sm:h-52 sm:w-52" />
           <h2 className={`${heading} mt-6`}>Hi, I&apos;m Inky.</h2>
-          <p className="mt-3 text-lg text-muted">
+          <p className="mt-4 text-xl">
             I help you pick one thing and start it. Let&apos;s set up today
             together, and you&apos;ll see how everything works on the way.
           </p>
-          <div className="mt-9 flex flex-wrap gap-2">
+          <div className="mt-9 flex flex-wrap gap-3">
             <button className={btn} onClick={() => go(1)}>
               Show me
             </button>
@@ -101,7 +99,7 @@ export function Tour({
               Skip the tour
             </button>
           </div>
-          <p className="mt-6 text-sm text-muted">
+          <p className="mt-6">
             Five short steps. You can see it again from Settings.
           </p>
         </div>
@@ -111,7 +109,7 @@ export function Tour({
 
   return (
     <FullScreen label="Tour of Inky" onClose={leave}>
-      <div className="mx-auto flex min-h-full max-w-xl flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))]">
+      <div className="mx-auto flex min-h-full max-w-3xl flex-col px-5 sm:px-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
           <p className="text-muted">
             Step {step} of {TOUR_STEPS}
@@ -132,7 +130,7 @@ export function Tour({
               <h2 ref={headingRef} tabIndex={-1} className={heading}>
                 What&apos;s one thing on your mind?
               </h2>
-              <p className="mt-3 text-lg text-muted">
+              <p className="mt-4 text-xl">
                 Big or small. Once it&apos;s written down, you can stop holding
                 it in your head.
               </p>
@@ -159,7 +157,7 @@ export function Tour({
               <h2 ref={headingRef} tabIndex={-1} className={heading}>
                 How much energy do you have?
               </h2>
-              <p className="mt-3 text-lg text-muted">
+              <p className="mt-4 text-xl">
                 Pick one and watch the colour. Inky suggests tasks that fit the
                 day you&apos;re having.
               </p>
@@ -178,14 +176,13 @@ export function Tour({
               <h2 ref={headingRef} tabIndex={-1} className={heading}>
                 Make it tiny.
               </h2>
-              <p className="mt-3 text-lg text-muted">
+              <p className="mt-4 text-xl">
                 Starting is the hard part, so Inky asks for a first step that is
-                almost too easy.{" "}
-                {task ? "Here's yours:" : "Here's an example:"}
+                almost too easy. {task ? "Here's yours:" : "Here's an example:"}
               </p>
-              <div className="mt-6 rounded-3xl bg-tint p-5 sm:p-6">
-                <p className="mb-4 font-display text-2xl font-bold tracking-tight">
-                  {task?.title ?? EXAMPLE}
+              <div className="mt-8">
+                <p className="mb-6 text-xl">
+                  The task: <strong>{task?.title ?? EXAMPLE}</strong>
                 </p>
                 <FirstStep
                   task={task ?? { title: EXAMPLE, firstStep: exampleStep }}
@@ -208,7 +205,7 @@ export function Tour({
               <h2 ref={headingRef} tabIndex={-1} className={heading}>
                 See time as ink.
               </h2>
-              <p className="mt-3 text-lg text-muted">
+              <p className="mt-4 text-xl">
                 When you focus, the screen fills with ink. It drains as time
                 passes, so you can feel how much is left.
               </p>
@@ -220,30 +217,24 @@ export function Tour({
               <h2 ref={headingRef} tabIndex={-1} className={heading}>
                 The rest can wait.
               </h2>
-              <p className="mt-3 text-lg text-muted">
+              <p className="mt-4 text-xl">
                 You only need Today. When you&apos;ve had enough, close the day
                 there. Nothing is ever overdue.
               </p>
-              <ul className="mt-6 divide-y divide-border">
-                {places.map(([icon, name, text]) => (
-                  <li key={name} className="flex gap-4 py-3">
-                    <Icon
-                      name={icon}
-                      className="mt-0.5 h-6 w-6 shrink-0 text-accent"
-                    />
-                    <p>
-                      <strong className="block">{name}</strong>
-                      <span className="text-muted">{text}</span>
-                    </p>
-                  </li>
+              <dl className="mt-8 grid gap-x-8 gap-y-3 text-lg sm:grid-cols-[auto_minmax(0,1fr)]">
+                {places.map(([name, text]) => (
+                  <div key={name} className="sm:contents">
+                    <dt className="display text-xl leading-snug">{name}</dt>
+                    <dd>{text}</dd>
+                  </div>
                 ))}
-              </ul>
+              </dl>
               {canChoose ? (
                 <div className="mt-8">
                   <p className="text-lg">
                     Make <strong>{task.title}</strong> today&apos;s one thing?
                   </p>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap gap-3">
                     <BusyButton
                       busy={busy === "choose"}
                       onClick={() =>
@@ -292,7 +283,7 @@ function Moves({
   onBack: () => void;
 }) {
   return (
-    <div className="mt-8 flex flex-wrap gap-2">
+    <div className="mt-8 flex flex-wrap gap-3">
       <BusyButton
         type={onNext ? "button" : "submit"}
         busy={busy}
@@ -319,10 +310,10 @@ function InkDemo() {
 
   const words = (
     <div className="flex h-full flex-col justify-between p-6">
-      <p className="font-display text-2xl font-bold tracking-tight">
+      <p className="display text-2xl">
         {finished ? "Time's up. Stop, or carry on." : "Just ten seconds"}
       </p>
-      <p className="font-display text-7xl font-bold leading-none tracking-tight tabular-nums">
+      <p className="display text-7xl leading-none tabular-nums">
         {clock(state?.remaining ?? DEMO_SECONDS * 1000)}
       </p>
     </div>
@@ -330,7 +321,7 @@ function InkDemo() {
 
   return (
     <>
-      <div className="relative mt-6 h-56 overflow-hidden rounded-3xl bg-tint">
+      <div className="relative mt-6 h-56 overflow-hidden rounded-[0.625rem] border border-fg">
         <div className="absolute inset-0">{words}</div>
         {finished ? null : (
           <div

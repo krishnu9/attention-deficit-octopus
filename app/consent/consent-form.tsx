@@ -40,23 +40,23 @@ export function ConsentForm({
   return (
     <>
       <h1 className={pageTitle}>Connect {name} to Inky?</h1>
-      <p className="mt-2 break-words text-muted">
+      <p className="mt-4 break-words text-lg">
         {host ? `The request comes from ${host}. ` : ""}
         You will go back to {returnsTo}. Allow it only if you just started this.
       </p>
 
       <ul className="mt-6 space-y-2">
-        <li className="rounded-xl border border-border bg-card px-4 py-3">
+        <li className="rounded-[0.625rem] bg-card px-4 py-3">
           See your tasks, daily plans, projects, and weekly reviews
         </li>
         {asksToWrite ? (
           <li>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[0.625rem] bg-card px-4 py-3">
               <input
                 type="checkbox"
                 checked={canWrite}
                 onChange={(event) => setCanWrite(event.target.checked)}
-                className="h-5 w-5 shrink-0 accent-accent"
+                className="h-5 w-5 shrink-0 accent-primary"
               />
               Add and change them, and run the focus timer
             </label>
@@ -68,7 +68,7 @@ export function ConsentForm({
         <ErrorText>{error}</ErrorText>
       </div>
 
-      <div className="mt-6 flex gap-2">
+      <div className="mt-6 flex gap-3">
         <BusyButton
           type="button"
           busy={busy === "allow"}
@@ -87,7 +87,7 @@ export function ConsentForm({
           Cancel
         </BusyButton>
       </div>
-      <p className="mt-6 text-sm text-muted">
+      <p className="mt-6 text-[0.9375rem]">
         You can disconnect it anytime in Settings.
       </p>
     </>

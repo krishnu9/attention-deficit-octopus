@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import {
   Atkinson_Hyperlegible_Mono,
   Atkinson_Hyperlegible_Next,
-  Bricolage_Grotesque,
+  Caprasimo,
 } from "next/font/google";
 import "./globals.css";
 
@@ -12,7 +12,9 @@ const body = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
 });
 
-const title = Bricolage_Grotesque({
+// Soft and heavy, like wet ink. It has one weight, see .display in globals.css.
+const title = Caprasimo({
+  weight: "400",
   variable: "--font-title",
   subsets: ["latin"],
 });
@@ -38,8 +40,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9f7f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#071616" },
+    { media: "(prefers-color-scheme: light)", color: "#f5d243" },
+    { media: "(prefers-color-scheme: dark)", color: "#66460c" },
   ],
 };
 

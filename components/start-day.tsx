@@ -8,6 +8,7 @@ import { Hint } from "@/components/hint";
 import { Octopus } from "@/components/octopus";
 import {
   BusyButton,
+  bigTitle,
   btn,
   btnGhost,
   btnQuiet,
@@ -16,10 +17,6 @@ import {
 import { dateWords } from "@/components/use-today";
 
 const LIST_LIMIT = 7;
-
-export const stage = "rounded-3xl bg-tint p-6 sm:p-10";
-export const stageTitle =
-  "font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-5xl";
 
 export function CarryOver({
   carryover,
@@ -37,12 +34,13 @@ export function CarryOver({
   onSkip: () => void;
 }) {
   return (
-    <section className={stage}>
-      <p className="font-semibold">
-        From {dateWords(carryover.date, { weekday: "long" })}, still open:
+    <section>
+      <h2 className={bigTitle}>{carryover.task.title}</h2>
+      <p className="mt-4 text-xl">
+        Still open from {dateWords(carryover.date, { weekday: "long" })}. What
+        would you like to do with it?
       </p>
-      <h2 className={`${stageTitle} mt-2`}>{carryover.task.title}</h2>
-      <div className="mt-8 flex flex-wrap gap-2">
+      <div className="mt-9 flex flex-wrap gap-3">
         <BusyButton busy={busy === "keep"} onClick={onKeep}>
           Keep it for today
         </BusyButton>
@@ -64,7 +62,7 @@ export function CarryOver({
           Pick something else
         </button>
       </div>
-      <p className="mt-4 text-sm">
+      <p className="mt-6">
         Letting go moves it to Someday. You can bring it back any time.
       </p>
     </section>
@@ -72,9 +70,27 @@ export function CarryOver({
 }
 
 const energies = [
-  { value: "low", name: "Low", detail: "Running on fumes", mood: "sleepy" },
-  { value: "med", name: "Medium", detail: "Steady enough", mood: "awake" },
-  { value: "high", name: "High", detail: "Raring to go", mood: "happy" },
+  {
+    value: "low",
+    name: "Low",
+    detail: "Running on fumes",
+    mood: "sleepy",
+    paper: "bg-blue",
+  },
+  {
+    value: "med",
+    name: "Medium",
+    detail: "Steady enough",
+    mood: "awake",
+    paper: "bg-mint",
+  },
+  {
+    value: "high",
+    name: "High",
+    detail: "Raring to go",
+    mood: "happy",
+    paper: "bg-coral",
+  },
 ] as const;
 
 export function EnergyChoices({
@@ -88,25 +104,22 @@ export function EnergyChoices({
   onPick: (energy: NonNullable<DailyPlan["energy"]>) => void;
 }) {
   return (
-    <div className="mt-7 grid gap-3 sm:grid-cols-3">
-      {energies.map(({ value, name, detail, mood }) => (
+    <div className="mt-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
+      {energies.map(({ value, name, detail, mood, paper }) => (
         <button
           key={value}
           disabled={disabled}
           aria-pressed={chosen === undefined ? undefined : chosen === value}
           onClick={() => onPick(value)}
-          // Each button previews the colour that Inky will turn.
-          style={
-            {
-              "--hue": { low: 295, med: 190, high: 38 }[value],
-            } as React.CSSProperties
-          }
-          className="energy flex items-center gap-4 rounded-2xl border border-field bg-card p-4 text-left transition-colors hover:border-accent aria-pressed:border-accent aria-pressed:bg-tint aria-pressed:ring-2 aria-pressed:ring-accent sm:flex-col sm:items-start"
+          // Each one is cut from the paper that the day will turn into.
+          className={`key flex items-center gap-4 rounded-[0.625rem] border border-fg/25 p-4 text-left [--key-edge:var(--primary-edge)] hover:border-fg aria-pressed:border-fg aria-pressed:ring-2 aria-pressed:ring-fg disabled:opacity-55 sm:flex-col sm:items-start sm:justify-between sm:gap-8 sm:p-6 ${paper}`}
         >
-          <Octopus mood={mood} className="h-14 w-14 shrink-0" />
+          <Octopus mood={mood} className="h-16 w-16 shrink-0 sm:h-24 sm:w-24" />
           <span>
-            <span className="block text-lg font-bold">{name}</span>
-            <span className="block text-muted">{detail}</span>
+            <span className="display block text-2xl leading-tight sm:text-3xl">
+              {name}
+            </span>
+            <span className="block text-lg">{detail}</span>
           </span>
         </button>
       ))}
@@ -127,10 +140,9 @@ export function EnergyQuestion({
   onSkip: () => void;
 }) {
   return (
-    <section className={stage}>
-      <h2 className={`${stageTitle} inline`}>How much energy do you have?</h2>
-      <Hint k="energy" />
-      <p className="mt-2 text-lg">
+    <section>
+      <h2 className={bigTitle}>How much energy do you have?</h2>
+      <p className="mt-4 text-xl">
         {chosen ? (
           <>
             Today&apos;s one thing is already picked:{" "}
@@ -139,9 +151,10 @@ export function EnergyQuestion({
         ) : (
           "There's no wrong answer. It helps pick something that fits."
         )}
+        <Hint k="energy" />
       </p>
       <EnergyChoices disabled={Boolean(busy)} onPick={onPick} />
-      <button className={`${btnQuiet} -ml-2.5 mt-3`} onClick={onSkip}>
+      <button className={`${btnQuiet} -ml-2.5 mt-5`} onClick={onSkip}>
         Skip
       </button>
     </section>
@@ -175,24 +188,19 @@ export function PickOne({
   const showList = ranked.length > 0 && (listing || !suggestion);
 
   return (
-    <section className={stage}>
-      <div className="flex items-center font-semibold">
-        {extra
-          ? "One more, if you like"
-          : ranked.length
-            ? "Today's one thing"
-            : "Let's find one thing"}
-        <Hint k={ranked.length ? "pickForMe" : "highlight"} />
-      </div>
-
+    <section>
       {ranked.length === 0 ? (
-        <h2 className={`${stageTitle} mt-2`}>
-          What would make today feel okay?
-        </h2>
+        <>
+          <h2 className={bigTitle}>What would make today feel okay?</h2>
+          <p className="mt-4 text-xl">
+            One thing is plenty.
+            <Hint k="highlight" />
+          </p>
+        </>
       ) : showList ? (
         <>
-          <h2 className={`${stageTitle} mt-2`}>Which one?</h2>
-          <ul className="mt-6 space-y-2">
+          <h2 className={bigTitle}>Which one?</h2>
+          <ul className="mt-8 max-w-2xl space-y-3">
             {ranked.slice(0, LIST_LIMIT).map((task) => (
               <li key={task.id}>
                 <button
@@ -213,11 +221,15 @@ export function PickOne({
         </>
       ) : suggestion ? (
         <>
-          <h2 className={`${stageTitle} mt-2`}>{suggestion.title}</h2>
-          {suggestion.firstStep ? (
-            <p className="mt-3 text-lg">Starts with: {suggestion.firstStep}</p>
-          ) : null}
-          <div className="mt-8 flex flex-wrap gap-2">
+          <h2 className={bigTitle}>{suggestion.title}</h2>
+          <p className="mt-4 text-xl">
+            {extra ? "One more, if you like?" : "Is this today's one thing?"}
+            {suggestion.firstStep
+              ? ` It starts with: ${suggestion.firstStep}.`
+              : ""}
+            <Hint k="pickForMe" />
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
             <BusyButton
               busy={busy === "pick"}
               onClick={() => onPick(suggestion.id)}
@@ -242,7 +254,7 @@ export function PickOne({
       ) : null}
 
       <form
-        className="mt-6 flex max-w-xl gap-2"
+        className="mt-8 flex max-w-2xl gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           if (title.trim()) onCreate(title.trim());

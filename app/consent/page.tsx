@@ -4,14 +4,14 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect as redirectTo } from "next/navigation";
 import { Suspense } from "react";
-import { Octopus } from "@/components/octopus";
+import { SignedOut } from "@/components/signed-out";
 import { Skeleton, pageTitle } from "@/components/ui";
 import { auth } from "@/lib/auth";
 import { WRITE_SCOPE } from "@/lib/mcp/config";
 import { clientHost } from "@/lib/mcp/connections";
 import { ConsentForm } from "./consent-form";
 
-export const metadata: Metadata = { title: "Connect an app · Inky" };
+export const metadata: Metadata = { title: "Connect an app to Inky" };
 
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -48,10 +48,13 @@ async function Consent({ search }: { search: Search }) {
     return (
       <>
         <h1 className={pageTitle}>This link has expired</h1>
-        <p className="mt-2 text-muted">
+        <p className="mt-4 text-lg">
           Nothing was connected. Go back to the app and press Connect again.
         </p>
-        <Link href="/today" className="mt-6 font-semibold text-accent underline underline-offset-4">
+        <Link
+          href="/today"
+          className="mt-6 inline-block font-semibold underline underline-offset-4"
+        >
           Open Inky
         </Link>
       </>
@@ -63,22 +66,25 @@ async function Consent({ search }: { search: Search }) {
     <ConsentForm
       name={client.client_name ?? "An app"}
       host={clientHost(clientId)}
-      returnsTo={
-        /^https?:/.test(redirect) ? new URL(redirect).host : redirect
-      }
+      returnsTo={/^https?:/.test(redirect) ? new URL(redirect).host : redirect}
       scopes={(request.get("scope") ?? "").split(" ").filter(Boolean)}
-      asksToWrite={(request.get("scope") ?? "").split(" ").includes(WRITE_SCOPE)}
+      asksToWrite={(request.get("scope") ?? "")
+        .split(" ")
+        .includes(WRITE_SCOPE)}
     />
   );
 }
 
-export default function ConsentPage({ searchParams }: { searchParams: Search }) {
+export default function ConsentPage({
+  searchParams,
+}: {
+  searchParams: Search;
+}) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-10">
-      <Octopus className="mb-5 h-20 w-20 shrink-0" />
+    <SignedOut>
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <Consent search={searchParams} />
       </Suspense>
-    </main>
+    </SignedOut>
   );
 }

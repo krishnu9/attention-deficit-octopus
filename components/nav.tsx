@@ -8,16 +8,14 @@ import { authClient } from "@/lib/auth-client";
 import { rememberUser } from "@/lib/capture-queue";
 import { TOUR_KEY } from "@/lib/tour";
 import { usePeople } from "@/components/people";
-import { Spinner, btnGhost } from "@/components/ui";
 import { Octopus } from "@/components/octopus";
-import { Icon, type IconName } from "@/components/icons";
 
-const links: [string, string, IconName][] = [
-  ["/today", "Today", "today"],
-  ["/inbox", "Inbox", "inbox"],
-  ["/week", "Week", "week"],
-  ["/projects", "Projects", "projects"],
-  ["/settings", "Settings", "settings"],
+const links = [
+  ["/today", "Today"],
+  ["/inbox", "Inbox"],
+  ["/week", "Week"],
+  ["/projects", "Projects"],
+  ["/settings", "Settings"],
 ];
 
 /** Tells the owner that someone waits for approval. A dot, not a count. */
@@ -26,7 +24,7 @@ function WaitingDot({ href }: { href: string }) {
   if (href !== "/settings") return null;
   if (!people?.some((person) => person.access === "pending")) return null;
   return (
-    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent">
+    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary">
       <span className="sr-only">Someone is waiting for approval</span>
     </span>
   );
@@ -59,44 +57,32 @@ export function useSignOut() {
 
 export function Brand() {
   return (
-    <Link href="/today" className="flex items-center gap-2.5 rounded-xl">
-      <Octopus className="h-10 w-10" />
-      <span className="font-display text-2xl font-bold tracking-tight">
-        Inky
-      </span>
+    <Link href="/today" className="flex items-center gap-2 rounded-[0.625rem]">
+      <Octopus className="h-11 w-11" />
+      <span className="display text-3xl leading-none">Inky</span>
     </Link>
   );
 }
 
-export function TabBar() {
+/** The pages by name, along the top. Phones get the TabBar instead. */
+export function TopLinks() {
   const pathname = usePathname();
-
   return (
-    <nav
-      aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
-    >
-      <ul className="mx-auto flex max-w-lg px-1">
-        {links.map(([href, name, icon]) => {
+    <nav aria-label="Main" className="mr-auto hidden lg:block">
+      <ul className="flex gap-1">
+        {links.map(([href, name]) => {
           const active = pathname.startsWith(href);
           return (
-            <li key={href} className="min-w-0 flex-1">
+            <li key={href}>
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-16 flex-col items-center justify-center gap-0.5 text-xs transition-colors focus-visible:-outline-offset-2 ${
-                  active ? "font-bold text-fg" : "font-medium text-muted"
+                className={`flex min-h-11 items-center gap-2 rounded-[0.625rem] px-4 font-semibold ${
+                  active ? "bg-card" : "underline-offset-4 hover:underline"
                 }`}
               >
-                <span
-                  className={`relative grid h-7 w-12 place-items-center rounded-full ${active ? "bg-tint text-accent" : ""}`}
-                >
-                  <Icon name={icon} className="h-5 w-5" />
-                  <span className="absolute right-1.5 top-0 flex">
-                    <WaitingDot href={href} />
-                  </span>
-                </span>
                 {name}
+                <WaitingDot href={href} />
               </Link>
             </li>
           );
@@ -106,76 +92,35 @@ export function TabBar() {
   );
 }
 
-export default function Sidebar({
-  capturing,
-  onCapture,
-}: {
-  capturing: boolean;
-  /** Missing on Inbox, which has the capture field on the page. */
-  onCapture?: () => void;
-}) {
+export function TabBar() {
   const pathname = usePathname();
-  const { signingOut, signOut } = useSignOut();
 
   return (
-    <div className="flex h-full flex-col gap-7 overflow-y-auto px-4 py-8">
-      <Brand />
-
-      {onCapture ? (
-        <button
-          type="button"
-          aria-expanded={capturing}
-          aria-controls="quick-capture"
-          aria-keyshortcuts="c"
-          onClick={onCapture}
-          className={`${btnGhost} justify-start!`}
-        >
-          <Icon name={capturing ? "close" : "plus"} />
-          <span className="flex-1 text-left">
-            {capturing ? "Close" : "Capture"}
-          </span>
-          <kbd className="font-mono text-sm font-normal text-muted">C</kbd>
-        </button>
-      ) : null}
-
-      <nav aria-label="Main" className="flex-1">
-        <ul className="space-y-1">
-          {links.map(([href, name, icon]) => {
-            const active = pathname.startsWith(href);
-            return (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex min-h-11 items-center gap-3 rounded-xl px-4 transition-colors ${
-                    active
-                      ? "bg-tint font-bold"
-                      : "font-medium text-muted hover:text-fg"
-                  }`}
-                >
-                  <Icon name={icon} className="h-5 w-5 shrink-0" />
-                  {name}
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
+    >
+      <ul className="mx-auto flex max-w-xl gap-0.5 p-1.5">
+        {links.map(([href, name]) => {
+          const active = pathname.startsWith(href);
+          return (
+            <li key={href} className="min-w-0 flex-auto">
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`relative flex h-12 items-center justify-center rounded-[0.625rem] text-[0.9375rem] font-semibold focus-visible:-outline-offset-2 max-[22rem]:text-sm ${
+                  active ? "bg-sheet" : ""
+                }`}
+              >
+                {name}
+                <span className="absolute right-1 top-1.5 flex">
                   <WaitingDot href={href} />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-
-      <button
-        onClick={signOut}
-        disabled={signingOut}
-        aria-busy={signingOut}
-        className="flex min-h-11 items-center gap-3 rounded-xl px-4 font-medium text-muted transition-colors hover:text-fg disabled:opacity-50"
-      >
-        {signingOut ? (
-          <Spinner className="h-5 w-5" />
-        ) : (
-          <Icon name="signout" className="h-5 w-5 shrink-0" />
-        )}
-        {signingOut ? "Signing out" : "Sign out"}
-      </button>
-    </div>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

@@ -3,8 +3,15 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { Octopus } from "@/components/octopus";
-import { BusyButton, ErrorText, btn, btnGhost, input, label } from "@/components/ui";
+import { SignedOut } from "@/components/signed-out";
+import {
+  BusyButton,
+  ErrorText,
+  btn,
+  btnGhost,
+  input,
+  label,
+} from "@/components/ui";
 
 /** Why Google sent the person back without signing them in. */
 function ReturnedError() {
@@ -66,14 +73,9 @@ export function LoginForm({ google }: { google: boolean }) {
   }
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center px-6 py-10">
-      <Octopus className="h-24 w-24" />
-      <h1 className="mt-5 font-display text-5xl font-bold tracking-tight">
-        Inky
-      </h1>
-      <p className="mt-2 text-lg text-muted">
-        Small steps. No guilt. Just show up.
-      </p>
+    <SignedOut>
+      <h1 className="display text-7xl leading-none sm:text-8xl">Inky</h1>
+      <p className="mt-3 text-xl">Small steps. No guilt. Just show up.</p>
       {google ? (
         <>
           <BusyButton
@@ -85,7 +87,7 @@ export function LoginForm({ google }: { google: boolean }) {
             {leaving ? null : <GoogleMark />}
             Continue with Google
           </BusyButton>
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-[0.9375rem]">
             New here? This also asks the owner for access.
           </p>
           {/* Its own boundary, so the rest of the page is still prerendered. */}
@@ -96,9 +98,9 @@ export function LoginForm({ google }: { google: boolean }) {
       ) : null}
       <form
         onSubmit={submit}
-        className={`space-y-4 ${google ? "mt-6 border-t border-border pt-6" : "mt-8"}`}
+        className={`space-y-4 ${google ? "mt-6 border-t border-fg/30 pt-6" : "mt-8"}`}
       >
-        <label className="block space-y-1">
+        <label className="block space-y-1.5">
           <span className={label}>Email</span>
           <input
             type="email"
@@ -109,7 +111,7 @@ export function LoginForm({ google }: { google: boolean }) {
             className={input}
           />
         </label>
-        <label className="block space-y-1">
+        <label className="block space-y-1.5">
           <span className={label}>Password</span>
           <input
             type="password"
@@ -120,16 +122,20 @@ export function LoginForm({ google }: { google: boolean }) {
           />
         </label>
         <ErrorText>{error}</ErrorText>
-        <BusyButton type="submit" busy={loading} className={`${google ? btnGhost : btn} w-full`}>
+        <BusyButton
+          type="submit"
+          busy={loading}
+          className={`${google ? btnGhost : btn} w-full`}
+        >
           {loading ? "Signing in" : "Sign in"}
         </BusyButton>
       </form>
       {google ? null : (
-        <p className="mt-6 text-sm text-muted">
+        <p className="mt-6 text-[0.9375rem]">
           Accounts are invite-only. Ask the owner for access.
         </p>
       )}
-    </main>
+    </SignedOut>
   );
 }
 
@@ -137,10 +143,22 @@ export function LoginForm({ google }: { google: boolean }) {
 function GoogleMark() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className="h-5 w-5">
-      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+      />
     </svg>
   );
 }

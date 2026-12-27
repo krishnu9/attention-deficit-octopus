@@ -1,31 +1,72 @@
-export const card = "rounded-2xl border border-border bg-card p-5 sm:p-6";
+/** Page width and gutters. Everything on a page lines up to this. */
+export const wrap =
+  "mx-auto w-full max-w-6xl pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:px-8";
+
 export const input =
-  "min-h-11 w-full min-w-0 rounded-xl border border-field bg-card px-3.5 py-2.5 text-base placeholder:text-muted focus-visible:border-accent focus-visible:outline-offset-0";
+  "min-h-12 w-full min-w-0 rounded-[0.625rem] border border-field bg-card px-3.5 py-2.5 text-base text-fg placeholder:text-fg/65 focus-visible:outline-offset-0";
 /** Safari ignores padding on its own select, so this draws the arrow instead. */
 export const select = `${input} select-arrow appearance-none pr-10`;
 
 const control =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-semibold transition-colors disabled:opacity-50";
-export const btn = `${control} whitespace-nowrap bg-accent text-accent-fg hover:bg-ink hover:text-ink-fg`;
-export const btnGhost = `${control} border border-field bg-card hover:border-accent hover:bg-tint`;
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[0.625rem] px-4 py-2 text-base font-semibold disabled:opacity-55";
+export const btn = `${control} key key-primary whitespace-nowrap bg-primary px-5 text-primary-fg hover:bg-primary-hover`;
+export const btnGhost = `${control} key bg-card text-fg hover:[--key-edge:var(--fg)]`;
 /** For the choices that should not compete with the main action. */
-export const btnQuiet = `${control} px-2.5! font-medium! text-muted underline decoration-field/50 underline-offset-4 hover:text-fg hover:decoration-current`;
+export const btnQuiet = `${control} px-2.5! font-medium! underline decoration-1 underline-offset-4 hover:decoration-2 active:opacity-70`;
 /** One option out of a few. Use with aria-pressed. */
-export const choice = `${btnGhost} aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-fg`;
+export const choice = `${btnGhost} aria-pressed:bg-primary aria-pressed:text-primary-fg`;
 
-export const label = "text-sm font-semibold text-muted";
-export const pageTitle =
-  "font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl";
-export const sectionTitle = "font-display text-xl font-bold tracking-tight";
+export const label = "text-[0.9375rem] font-semibold";
+export const pageTitle = "display text-4xl leading-[1.05] sm:text-5xl";
+export const sectionTitle = "display text-2xl leading-tight";
+/** The one sentence that matters most on a screen. */
+export const bigTitle =
+  "display text-4xl leading-[1.05] sm:text-6xl lg:text-7xl";
 
-export function Card({
+/** The coloured paper at the head of a page. One on each screen. */
+export function Sheet({
   children,
   className = "",
 }: {
   children: React.ReactNode;
   className?: string;
 }) {
-  return <section className={`${card} ${className}`}>{children}</section>;
+  return (
+    <div className="relative z-10 mb-14 sm:mb-16">
+      <div className="sheet">
+        <div className={`${wrap} pb-9 pt-5 sm:pb-12 sm:pt-8 ${className}`}>
+          {children}
+        </div>
+      </div>
+      <div className="torn" />
+    </div>
+  );
+}
+
+/** Everything under the sheet. */
+export function Below({ children }: { children: React.ReactNode }) {
+  return <div className={`${wrap} space-y-14 sm:space-y-16`}>{children}</div>;
+}
+
+/** A part of a page: its name in the margin, its contents beside it. */
+export function Section({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  hint?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="grid gap-x-10 gap-y-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+      <h2 className={sectionTitle}>
+        {title}
+        {hint}
+      </h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
 }
 
 export function Spinner({ className = "" }: { className?: string }) {
@@ -48,7 +89,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-lg bg-border/60 motion-reduce:animate-none ${className}`}
+      className={`animate-pulse rounded-[0.625rem] bg-rule motion-reduce:animate-none ${className}`}
     />
   );
 }
@@ -83,7 +124,11 @@ export function LoadError({
     <p className="text-muted">
       {message}{" "}
       {onRetry ? (
-        <button type="button" className="font-semibold text-accent underline underline-offset-4" onClick={onRetry}>
+        <button
+          type="button"
+          className="font-semibold text-fg underline underline-offset-4"
+          onClick={onRetry}
+        >
           Retry
         </button>
       ) : null}
@@ -93,28 +138,42 @@ export function LoadError({
 
 export function ErrorText({ children }: { children: React.ReactNode }) {
   return children ? (
-    <p role="alert" className="text-danger">
+    <p
+      role="alert"
+      className="mt-3 w-fit rounded-[0.625rem] bg-card px-3.5 py-2.5 font-medium text-danger"
+    >
       {children}
     </p>
   ) : null;
 }
 
+/** The sheet with a page's name on it. `children` sit under the name. */
 export function PageHeader({
   title,
-  children,
+  note,
   hint,
+  aside,
+  children,
 }: {
   title: string;
-  children?: React.ReactNode;
+  note?: string;
   hint?: React.ReactNode;
+  aside?: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
-    <header>
-      <div className="flex items-center gap-1">
-        <h1 className={pageTitle}>{title}</h1>
-        {hint}
-      </div>
-      {children ? <p className="mt-1 text-muted">{children}</p> : null}
-    </header>
+    <Sheet>
+      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h1 className={pageTitle}>
+            {title}
+            {hint}
+          </h1>
+          {note ? <p className="mt-2 text-lg">{note}</p> : null}
+        </div>
+        {aside}
+      </header>
+      {children}
+    </Sheet>
   );
 }

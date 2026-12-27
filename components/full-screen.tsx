@@ -31,7 +31,7 @@ export function FullScreen({
         event.preventDefault();
         onClose();
       }}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-bg outline-none pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-fg"
+      className="sheet fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto outline-none pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] text-fg"
     >
       {children}
     </dialog>

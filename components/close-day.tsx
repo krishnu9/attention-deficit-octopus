@@ -11,6 +11,7 @@ import { Octopus } from "@/components/octopus";
 import {
   BusyButton,
   ErrorText,
+  bigTitle as heading,
   btn,
   btnGhost,
   btnQuiet,
@@ -28,9 +29,6 @@ const HELPERS = [
   "Taking a break",
 ];
 const TOMORROW_CHOICES = 4;
-
-const heading =
-  "font-display text-4xl font-bold leading-tight tracking-tight text-balance sm:text-5xl";
 
 /** Three short screens: what happened, what helped, and one thing for tomorrow. */
 export function CloseDay({
@@ -54,9 +52,7 @@ export function CloseDay({
   const facts = [
     ...(day?.tasksDone ?? []).map((task) => task.title),
     ...(day?.focusMinutes ? [`${duration(day.focusMinutes)} of focus`] : []),
-    ...(plan.microDone && plan.microCommitment
-      ? [plan.microCommitment]
-      : []),
+    ...(plan.microDone && plan.microCommitment ? [plan.microCommitment] : []),
   ];
   const ranked = scoreTasks(open).map((row) => row.task);
   // The task from today leads, because it is the easiest one to resume.
@@ -87,7 +83,7 @@ export function CloseDay({
 
   return (
     <FullScreen label="Close the day" onClose={onClose}>
-      <div className="mx-auto flex min-h-full max-w-xl flex-col px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))]">
+      <div className="mx-auto flex min-h-full max-w-3xl flex-col px-5 sm:px-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
           <p className="text-muted">Step {step + 1} of 3</p>
           <button className={btnQuiet} onClick={onClose}>
@@ -100,25 +96,19 @@ export function CloseDay({
             <>
               <Octopus
                 mood={facts.length ? "happy" : "sleepy"}
-                className="h-20 w-20"
+                className="h-32 w-32"
               />
               <h2 className={`${heading} mt-5`}>
                 {facts.length ? "Here's what you did." : "You showed up."}
               </h2>
               {facts.length ? (
-                <ul className="mt-5 space-y-2 text-lg">
+                <ul className="mt-6 list-disc space-y-2 pl-6 text-xl">
                   {facts.map((fact, index) => (
-                    <li key={index} className="flex gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-accent"
-                      />
-                      {fact}
-                    </li>
+                    <li key={index}>{fact}</li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-lg text-muted">
+                <p className="mt-4 text-xl">
                   Some days are like this. Nothing to make up for.
                 </p>
               )}
@@ -132,10 +122,10 @@ export function CloseDay({
           ) : step === 1 ? (
             <>
               <h2 className={heading}>What helped today?</h2>
-              <p className="mt-3 text-lg text-muted">
+              <p className="mt-4 text-xl">
                 Even a little. You&apos;ll see these on your Week page.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-8 flex flex-wrap gap-3">
                 {HELPERS.map((name) => (
                   <button
                     key={name}
@@ -158,7 +148,7 @@ export function CloseDay({
                 onChange={(event) => setWords(event.target.value)}
                 aria-label="What helped, in your words"
                 placeholder="Something else"
-                className={`${input} mt-3`}
+                className={`${input} mt-4`}
               />
               <button
                 className={`${btn} mt-9 self-start`}
@@ -170,10 +160,10 @@ export function CloseDay({
           ) : (
             <>
               <h2 className={heading}>One thing for tomorrow?</h2>
-              <p className="mt-3 text-lg text-muted">
+              <p className="mt-4 text-xl">
                 It will be waiting, so the morning has one less decision.
               </p>
-              <div className="mt-6 grid gap-2">
+              <div className="mt-8 grid gap-3">
                 {choices.map((task) => (
                   <BusyButton
                     key={task.id}

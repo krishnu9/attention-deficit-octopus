@@ -3,13 +3,7 @@
 import { useRef, useState } from "react";
 import type { DailyPlan } from "@/lib/client";
 import { Hint } from "@/components/hint";
-import {
-  ErrorText,
-  card,
-  choice,
-  input,
-  sectionTitle,
-} from "@/components/ui";
+import { ErrorText, choice, input, sectionTitle } from "@/components/ui";
 import { useBusy } from "@/components/use-busy";
 
 export function TinyHabit({
@@ -33,7 +27,7 @@ export function TinyHabit({
     });
 
   return (
-    <section className={card}>
+    <section>
       <h2 className={`${sectionTitle} flex min-h-11 items-center`}>
         Two-minute habit <Hint k="micro" />
       </h2>

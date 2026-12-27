@@ -160,7 +160,7 @@ function Running({
       onClose={() => setMinimised(sprint.id)}
     >
       <div className="flex min-h-full flex-col lg:flex-row">
-        <div className="relative min-h-[46dvh] flex-1 overflow-hidden bg-tint">
+        <div className="relative min-h-[46dvh] flex-1 overflow-hidden">
           <div className="absolute inset-0 text-fg">{words}</div>
           {state?.remaining != null && !finished ? (
             <div
@@ -177,7 +177,7 @@ function Running({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-5 px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-8 lg:w-[26rem] lg:justify-between lg:py-8">
+        <div className="flex flex-col gap-5 bg-paper px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-8 lg:w-[26rem] lg:justify-between lg:py-8">
           <div className="order-last flex items-center justify-between lg:order-first">
             <button
               className={btnQuiet}
@@ -200,7 +200,7 @@ function Running({
           <div className="space-y-4" aria-live="polite">
             {state?.forgotten && !resting ? (
               <>
-                <Octopus mood="sleepy" className="h-14 w-14" />
+                <Octopus mood="sleepy" className="h-20 w-20" />
                 <h2 className={sectionTitle}>Did you stop a while ago?</h2>
                 <p className="text-muted">
                   {state.endsAt
@@ -227,7 +227,7 @@ function Running({
                   <span className="flex-1">minutes</span>
                   <BusyButton busy={busy === "end"}>Save</BusyButton>
                 </form>
-                <div className="grid gap-2">
+                <div className="grid gap-3">
                   <button
                     className={btnGhost}
                     disabled={Boolean(busy)}
@@ -246,7 +246,7 @@ function Running({
               </>
             ) : finished ? (
               <>
-                <Octopus mood="happy" className="h-14 w-14" />
+                <Octopus mood="happy" className="h-20 w-20" />
                 <h2 className={sectionTitle}>
                   {resting ? "Break's over" : "Time's up"}
                 </h2>
@@ -255,7 +255,7 @@ function Running({
                     ? "Come back when you're ready."
                     : "Stopping here is fine. So is carrying on."}
                 </p>
-                <div className="grid gap-2">
+                <div className="grid gap-3">
                   <BusyButton busy={busy === "end"} onClick={() => end()}>
                     {resting ? "Back to Inky" : "Stop here"}
                   </BusyButton>
@@ -309,8 +309,8 @@ function TankWords({
 }) {
   return (
     <div className="flex h-full flex-col justify-between gap-6 px-5 pb-7 pt-[calc(1.75rem+env(safe-area-inset-top))] sm:p-10 lg:p-14">
-      <div className="max-w-2xl">
-        <p className="line-clamp-4 font-display text-3xl font-bold leading-tight tracking-tight text-balance sm:text-5xl">
+      <div className="max-w-3xl">
+        <p className="line-clamp-4 display text-4xl leading-[1.05] sm:text-6xl">
           {heading}
         </p>
         {detail ? <p className="mt-3 line-clamp-2 text-lg">{detail}</p> : null}
@@ -318,7 +318,7 @@ function TankWords({
       <div>
         <p
           role="timer"
-          className="font-display text-7xl font-bold leading-none tracking-tight tabular-nums sm:text-9xl"
+          className="display text-[6.5rem] leading-none tabular-nums sm:text-[11rem]"
         >
           {clockText}
         </p>
@@ -360,13 +360,15 @@ function Ended({
 
   return (
     <FullScreen label="Focus finished" onClose={onClose}>
-      <div className="mx-auto flex min-h-full max-w-lg flex-col justify-center gap-7 px-5 py-10">
+      <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center gap-8 px-5 sm:px-8 py-10">
         <div>
-          <Octopus mood="happy" className="h-20 w-20" />
-          <h2 className="mt-4 font-display text-4xl font-bold tracking-tight text-balance">
-            {minutes < 1 ? "You started." : `${duration(minutes)} of real work.`}
+          <Octopus mood="happy" className="h-32 w-32" />
+          <h2 className="display mt-4 text-[2.5rem] leading-[1.03] sm:text-6xl">
+            {minutes < 1
+              ? "You started."
+              : `${duration(minutes)} of real work.`}
           </h2>
-          <p className="mt-2 text-lg text-muted">
+          <p className="mt-4 text-xl">
             {task ? `On ${task.title}. ` : ""}
             {minutes < 1 ? "Starting is the hard part." : "That counts."}
           </p>
@@ -385,7 +387,7 @@ function Ended({
 
         <fieldset>
           <legend className={label}>How did it feel? You can skip this.</legend>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-3">
             {ratings.map((name, index) => (
               <button
                 key={name}
@@ -404,7 +406,7 @@ function Ended({
           </div>
         </fieldset>
 
-        <div className="grid gap-2">
+        <div className="grid gap-3">
           <BusyButton
             className={btn}
             busy={busy === "break"}
