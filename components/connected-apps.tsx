@@ -4,12 +4,11 @@ import { useState } from "react";
 import useSWR from "swr";
 import { Hint } from "@/components/hint";
 import {
-  Card,
   LoadError,
+  Section,
   Skeleton,
   btnGhost,
   btnQuiet,
-  sectionTitle,
 } from "@/components/ui";
 import { api, fetcher } from "@/lib/client";
 import { MCP_PATH } from "@/lib/mcp/config";
@@ -70,12 +69,8 @@ export function ConnectedApps() {
   }
 
   return (
-    <Card>
-      <h2 className={`${sectionTitle} flex items-center`}>
-        Claude and ChatGPT <Hint k="connectedApps" />
-      </h2>
-
-      <div className="mt-3 space-y-2" aria-busy={!data && !error}>
+    <Section title="Claude and ChatGPT" hint={<Hint k="connectedApps" />}>
+      <div className="divide-y divide-rule" aria-busy={!data && !error}>
         {!data && !error ? <Skeleton className="h-11 w-full" /> : null}
         {error && !data ? (
           <LoadError
@@ -86,13 +81,13 @@ export function ConnectedApps() {
         {data?.map((connection) => (
           <div
             key={connection.clientId}
-            className="flex items-center justify-between gap-2 rounded-xl border border-border py-2 pl-4 pr-2"
+            className="flex items-center justify-between gap-2 py-2"
           >
             <span className="min-w-0">
               <span className="block truncate">{connection.name}</span>
-              <span className="block truncate text-sm text-muted">
-                {connection.host ? `${connection.host} · ` : ""}
+              <span className="block truncate text-[0.9375rem] text-muted">
                 {connection.canWrite ? "Can make changes" : "Can only look"}
+                {connection.host ? `, from ${connection.host}` : ""}
               </span>
             </span>
             <button
@@ -120,15 +115,16 @@ export function ConnectedApps() {
       >
         Copy address
       </button>
-      <p role="status" className="mt-2 break-all text-sm text-muted empty:hidden">
+      <p
+        role="status"
+        className="mt-2 break-all text-[0.9375rem] text-muted empty:hidden"
+      >
         {message}
       </p>
 
       {guides.map((guide) => (
         <details key={guide.app} className="mt-2">
-          <summary className="py-2 font-semibold">
-            Connect {guide.app}
-          </summary>
+          <summary className="py-2 font-semibold">Connect {guide.app}</summary>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-muted">
             {guide.steps.map((step) => (
               <li key={step}>{step}</li>
@@ -136,6 +132,6 @@ export function ConnectedApps() {
           </ol>
         </details>
       ))}
-    </Card>
+    </Section>
   );
 }

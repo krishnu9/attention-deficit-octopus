@@ -18,26 +18,22 @@ import { CloseDay } from "@/components/close-day";
 import { FirstStep } from "@/components/first-step";
 import { Hint } from "@/components/hint";
 import { Octopus } from "@/components/octopus";
-import {
-  CarryOver,
-  EnergyQuestion,
-  PickOne,
-  stage,
-  stageTitle,
-} from "@/components/start-day";
+import { CarryOver, EnergyQuestion, PickOne } from "@/components/start-day";
 import { TinyHabit } from "@/components/tiny-habit";
 import { Tour } from "@/components/tour";
 import {
+  Below,
   BusyButton,
   ErrorText,
   LoadError,
+  Sheet,
   Skeleton,
+  bigTitle,
   btn,
   btnGhost,
   btnQuiet,
   choice,
   label,
-  pageTitle,
   sectionTitle,
 } from "@/components/ui";
 import { useBusy } from "@/components/use-busy";
@@ -80,14 +76,16 @@ export default function TodayPage() {
   if (!date) return <TodaySkeleton />;
   if ((planError && !plan) || (tasksError && !tasks)) {
     return (
-      <LoadError
-        message="Could not load today."
-        onRetry={() => {
-          mutatePlan();
-          mutateTasks();
-          mutateDay();
-        }}
-      />
+      <Sheet>
+        <LoadError
+          message="Could not load today."
+          onRetry={() => {
+            mutatePlan();
+            mutateTasks();
+            mutateDay();
+          }}
+        />
+      </Sheet>
     );
   }
   // Without the day's context the start still works, so its error does not block.
@@ -173,13 +171,17 @@ export default function TodayPage() {
     <WorkOn
       key={task.id}
       task={task}
-      eyebrow={isExtra ? "One more" : "Today's one thing"}
+      note={
+        isExtra ? "One more, because you want to." : "Your one thing today."
+      }
       lowEnergy={plan.energy === "low"}
       busy={busy}
       onStart={(minutes) =>
         run("start", () => startSprint("focus", minutes, task.id))
       }
-      onStep={(firstStep) => run("step", () => patchTask(task.id, { firstStep }))}
+      onStep={(firstStep) =>
+        run("step", () => patchTask(task.id, { firstStep }))
+      }
       onDone={() =>
         run("done", async () => {
           // A forgotten timer is left alone, so it can ask for the real time.
@@ -231,10 +233,10 @@ export default function TodayPage() {
     main = working(extraTask, true);
   } else if (highlight && highlightDone) {
     main = (
-      <section className={stage}>
-        <Octopus mood="happy" className="h-20 w-20" />
-        <h2 className={`${stageTitle} mt-4`}>You did your one thing.</h2>
-        <p className="mt-2 text-lg">
+      <section>
+        <Octopus mood="happy" className="h-28 w-28 sm:h-36 sm:w-36" />
+        <h2 className={`${bigTitle} mt-4`}>You did your one thing.</h2>
+        <p className="mt-4 text-xl">
           {highlight.title}. Anything else today is extra.
         </p>
         <div className="mt-8 flex flex-wrap gap-2">
@@ -287,65 +289,74 @@ export default function TodayPage() {
   }
 
   return (
-    <div className={`space-y-5 ${bare ? "mx-auto max-w-3xl lg:pt-6" : ""}`}>
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <h1 className={bare ? "sr-only" : pageTitle}>
-          <time dateTime={date}>{dateWords(date)}</time>
-        </h1>
-        <div className="flex items-center max-sm:-ml-2.5">
-          {plan.energy && !bare && !plan.closedAt ? (
+    <>
+      <Sheet className={bare ? "flex min-h-[70dvh] flex-col" : ""}>
+        <header className="mb-7 flex flex-wrap items-center justify-between gap-x-4 sm:mb-10">
+          <h1 className={bare ? "sr-only" : "text-lg font-semibold"}>
+            <time dateTime={date}>{dateWords(date)}</time>
+          </h1>
+          <div className="flex items-center max-sm:-ml-2.5">
+            {plan.energy && !bare && !plan.closedAt ? (
+              <button
+                className={btnQuiet}
+                disabled={Boolean(busy)}
+                onClick={() =>
+                  run("energy", async () => {
+                    skipEnergy(null);
+                    await savePlan({ energy: null });
+                  })
+                }
+              >
+                {{ low: "Low", med: "Medium", high: "High" }[plan.energy]}{" "}
+                energy
+              </button>
+            ) : null}
             <button
               className={btnQuiet}
-              disabled={Boolean(busy)}
-              onClick={() =>
-                run("energy", async () => {
-                  skipEnergy(null);
-                  await savePlan({ energy: null });
-                })
-              }
+              aria-pressed={bare}
+              onClick={() => setOneThing(bare ? null : "on")}
             >
-              {{ low: "Low", med: "Medium", high: "High" }[plan.energy]} energy
+              {bare ? "Show everything" : "Just one thing"}
             </button>
-          ) : null}
-          <button
-            className={btnQuiet}
-            aria-pressed={bare}
-            onClick={() => setOneThing(bare ? null : "on")}
-          >
-            {bare ? "Show everything" : "Just one thing"}
-          </button>
-          <Hint k="overwhelm" />
-        </div>
-      </header>
+            <Hint k="overwhelm" />
+          </div>
+        </header>
 
-      {main}
-      <ErrorText>{error}</ErrorText>
+        {main}
+        <ErrorText>{error}</ErrorText>
+      </Sheet>
 
       {bare ? null : (
-        <div className="grid items-start gap-5 md:grid-cols-[3fr_2fr]">
-          <BrainDump
-            key={plan.id}
-            plan={plan}
-            leftover={day?.leftoverDump ?? null}
-            savePlan={savePlan}
-          />
-          <TinyHabit key={`${plan.id}-habit`} plan={plan} savePlan={savePlan} />
-        </div>
-      )}
-
-      {bare || plan.closedAt || highlightDone ? null : (
-        <section className="flex flex-wrap items-center justify-between gap-3 px-1 pt-2">
-          <div className="flex items-center gap-3">
-            <Octopus mood="sleepy" className="h-12 w-12" />
-            <div>
-              <h2 className={sectionTitle}>Enough for today?</h2>
-              <p className="text-muted">Closing takes about a minute.</p>
-            </div>
+        <Below>
+          <div className="grid items-start gap-x-16 gap-y-12 md:grid-cols-[3fr_2fr]">
+            <BrainDump
+              key={plan.id}
+              plan={plan}
+              leftover={day?.leftoverDump ?? null}
+              savePlan={savePlan}
+            />
+            <TinyHabit
+              key={`${plan.id}-habit`}
+              plan={plan}
+              savePlan={savePlan}
+            />
           </div>
-          <button className={btnGhost} onClick={() => setClosing(true)}>
-            Close the day
-          </button>
-        </section>
+
+          {plan.closedAt || highlightDone ? null : (
+            <section className="flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-8">
+              <div className="flex items-center gap-4">
+                <Octopus mood="sleepy" className="h-16 w-16" />
+                <div>
+                  <h2 className={sectionTitle}>Enough for today?</h2>
+                  <p className="text-muted">Closing takes about a minute.</p>
+                </div>
+              </div>
+              <button className={btnGhost} onClick={() => setClosing(true)}>
+                Close the day
+              </button>
+            </section>
+          )}
+        </Below>
       )}
 
       {closing ? (
@@ -369,13 +380,13 @@ export default function TodayPage() {
           onPlan={savePlan}
         />
       ) : null}
-    </div>
+    </>
   );
 }
 
 function WorkOn({
   task,
-  eyebrow,
+  note,
   lowEnergy,
   busy,
   onStart,
@@ -384,7 +395,7 @@ function WorkOn({
   onSwap,
 }: {
   task: Task;
-  eyebrow: string;
+  note: string;
   lowEnergy: boolean;
   busy: string | null;
   onStart: (minutes: number) => void;
@@ -397,53 +408,57 @@ function WorkOn({
   const [, setMinimised] = useStored("minimised");
 
   return (
-    <section className={stage}>
-      <p className="flex items-center font-semibold">
-        {eyebrow} <Hint k="highlight" />
+    <section>
+      <h2 className={bigTitle}>{task.title}</h2>
+      <p className="mt-4 text-lg">
+        {note}
+        <Hint k="highlight" />
       </p>
-      <h2 className={`${stageTitle} mt-1`}>{task.title}</h2>
 
-      <div className="mt-6 rounded-2xl bg-card p-5">
+      <div className="mt-9 grid gap-x-16 gap-y-10 sm:mt-12 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <FirstStep task={task} busy={busy === "step"} onSave={onStep} />
+
+        <div>
+          {running ? (
+            <button className={btn} onClick={() => setMinimised(null)}>
+              Back to the timer
+            </button>
+          ) : (
+            <>
+              <fieldset>
+                <legend className={label}>
+                  For how long?
+                  <Hint k="sprint" />
+                </legend>
+                <div className="mt-3 grid grid-cols-3 gap-2.5">
+                  {LENGTHS.map((length) => (
+                    <button
+                      key={length}
+                      className={`${choice} flex-col gap-0! py-3!`}
+                      aria-pressed={minutes === length}
+                      onClick={() => setMinutes(length)}
+                    >
+                      <span className="display text-4xl leading-none">
+                        {length}
+                      </span>{" "}
+                      min
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <BusyButton
+                className={`${btn} mt-4 min-h-14! w-full text-lg!`}
+                busy={busy === "start"}
+                onClick={() => onStart(minutes)}
+              >
+                Start
+              </BusyButton>
+            </>
+          )}
+        </div>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-4">
-        {running ? (
-          <button className={btn} onClick={() => setMinimised(null)}>
-            Back to the timer
-          </button>
-        ) : (
-          <>
-            <fieldset>
-              <legend className={`${label} text-fg!`}>
-                For how long?
-                <Hint k="sprint" />
-              </legend>
-              <div className="mt-2 flex gap-2">
-                {LENGTHS.map((length) => (
-                  <button
-                    key={length}
-                    className={choice}
-                    aria-pressed={minutes === length}
-                    onClick={() => setMinutes(length)}
-                  >
-                    {length} min
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            <BusyButton
-              className={`${btn} min-h-12! px-7! text-lg! max-sm:w-full`}
-              busy={busy === "start"}
-              onClick={() => onStart(minutes)}
-            >
-              Start
-            </BusyButton>
-          </>
-        )}
-      </div>
-
-      <div className="-ml-2.5 mt-4 flex flex-wrap">
+      <div className="-ml-2.5 mt-6 flex flex-wrap">
         <BusyButton
           className={btnQuiet}
           busy={busy === "done"}
@@ -480,10 +495,10 @@ function Closed({
   );
   const next = tasks.find((task) => task.id === tomorrow?.highlightTaskId);
   return (
-    <section className={stage}>
-      <Octopus mood="sleepy" className="h-20 w-20" />
-      <h2 className={`${stageTitle} mt-4`}>That&apos;s today closed.</h2>
-      <p className="mt-2 text-lg">
+    <section>
+      <Octopus mood="sleepy" className="h-28 w-28 sm:h-36 sm:w-36" />
+      <h2 className={`${bigTitle} mt-4`}>That&apos;s today closed.</h2>
+      <p className="mt-4 text-xl">
         {next ? `Tomorrow starts with: ${next.title}.` : "Rest well."}
       </p>
       <BusyButton
@@ -499,13 +514,16 @@ function Closed({
 
 function TodaySkeleton() {
   return (
-    <div className="space-y-5" aria-busy="true">
-      <Skeleton className="h-10 w-64" />
-      <Skeleton className="h-80 w-full rounded-3xl!" />
-      <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
-        <Skeleton className="h-56 w-full" />
-        <Skeleton className="h-40 w-full" />
-      </div>
+    <div aria-busy="true">
+      <Sheet>
+        <div className="h-96" />
+      </Sheet>
+      <Below>
+        <div className="grid gap-x-16 gap-y-12 md:grid-cols-[3fr_2fr]">
+          <Skeleton className="h-56 w-full" />
+          <Skeleton className="h-28 w-full" />
+        </div>
+      </Below>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import useSWR from "swr";
 import { Hint } from "@/components/hint";
-import { Card, btnGhost, btnQuiet, sectionTitle } from "@/components/ui";
+import { Section, btnGhost, btnQuiet } from "@/components/ui";
 import type { Access, Person } from "@/lib/access";
 import { authClient } from "@/lib/auth-client";
 import { api, fetcher } from "@/lib/client";
@@ -56,13 +56,13 @@ export function People() {
     <li
       key={person.id}
       aria-busy={busy === person.id}
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border py-2 pl-4 pr-2"
+      className="flex flex-wrap items-center justify-between gap-2 py-2"
     >
       <span className="min-w-0">
         <span className="block break-words">{person.name || person.email}</span>
-        <span className="block break-words text-sm text-muted">
+        <span className="block break-words text-[0.9375rem] text-muted">
           {person.email}
-          {person.access === "declined" ? " · No access" : ""}
+          {person.access === "declined" ? " (no access)" : ""}
         </span>
       </span>
       <span className="ml-auto flex shrink-0 gap-1">{buttons}</span>
@@ -82,12 +82,9 @@ export function People() {
   );
 
   return (
-    <Card>
-      <h2 className={`${sectionTitle} flex items-center`}>
-        People <Hint k="people" />
-      </h2>
+    <Section title="People" hint={<Hint k="people" />}>
       {waiting.length ? (
-        <ul className="mt-3 space-y-2">
+        <ul className="-mt-2 divide-y divide-rule">
           {waiting.map((person) =>
             row(
               person,
@@ -99,15 +96,18 @@ export function People() {
           )}
         </ul>
       ) : (
-        <p className="mt-2 text-muted">Nobody is waiting for approval.</p>
+        <p className="text-muted">Nobody is waiting for approval.</p>
       )}
-      <p role="status" className="mt-2 break-words text-sm text-muted empty:hidden">
+      <p
+        role="status"
+        className="mt-2 break-words text-[0.9375rem] text-muted empty:hidden"
+      >
         {message}
       </p>
       {decided.length ? (
         <details className="mt-2">
           <summary className="py-2 font-semibold">Already decided</summary>
-          <ul className="mt-1 space-y-2">
+          <ul className="divide-y divide-rule">
             {decided.map((person) =>
               row(
                 person,
@@ -119,6 +119,6 @@ export function People() {
           </ul>
         </details>
       ) : null}
-    </Card>
+    </Section>
   );
 }

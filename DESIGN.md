@@ -2,81 +2,83 @@
 name: Inky
 description: Small steps. No guilt. Just show up.
 colors:
-  bg: "oklch(0.965 0.014 var(--hue))"
-  fg: "oklch(0.25 0.05 275)"
-  card: "oklch(0.995 0.004 var(--hue))"
-  tint: "oklch(0.915 0.045 var(--hue))"
-  border: "oklch(0.87 0.024 var(--hue))"
-  field: "oklch(0.6 0.04 var(--hue))"
-  accent: "oklch(0.46 0.115 var(--hue))"
-  accent-fg: "oklch(0.99 0.005 var(--hue))"
-  muted: "oklch(0.46 0.035 275)"
-  danger: "oklch(0.5 0.18 27)"
-  ink: "oklch(0.34 0.09 var(--hue))"
-  ink-fg: "oklch(0.97 0.015 var(--hue))"
+  paper: "oklch(97.5% 0.008 95)"
+  card: "oklch(99.4% 0.004 95)"
+  fg: "oklch(21% 0.035 262)"
+  muted: "oklch(45% 0.025 262)"
+  rule: "oklch(86% 0.014 95)"
+  field: "oklch(58% 0.025 262)"
+  danger: "oklch(48% 0.19 27)"
+  ink: "oklch(24% 0.05 264)"
+  pear: "oklch(87% 0.158 95)"
+  blue: "oklch(80% 0.072 236)"
+  mint: "oklch(83% 0.108 160)"
+  coral: "oklch(77% 0.135 33)"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, sans-serif"
-    fontWeight: 700
+    fontFamily: "Caprasimo, Atkinson Hyperlegible Next, sans-serif"
+    fontWeight: 400
   body:
     fontFamily: "Atkinson Hyperlegible Next, sans-serif"
     fontSize: "1rem"
   code:
     fontFamily: "Atkinson Hyperlegible Mono, monospace"
 rounded:
-  control: "0.75rem"
-  card: "1rem"
-  stage: "1.5rem"
+  control: "0.625rem"
 ---
 
 # Design System: Inky
 
-`app/globals.css` holds the values. `components/ui.tsx` holds the shared classes. This file says how to use them.
+`app/globals.css` holds the values. `components/ui.tsx` holds the shared classes and page parts. This file says how to use them.
+
+Built with the [Hallmark](https://github.com/Nutlope/hallmark) design skill, from its Hum theme: cut paper and blue-black ink. The heading face is our own choice. The torn edge, the four papers and the ink are what people should remember.
 
 ## The idea
 
-Inky is an octopus, and an octopus changes colour. The app takes the colour of the energy the person set for the day: violet for low, sea green for medium, warm orange for high. Before that it rests in sea green.
+Inky is ink on coloured paper. Every page starts with one sheet of coloured paper, torn along its foot. The sheet takes the colour of the energy the person set for the day: blue for low, mint for medium, coral for high. Before that it is pear yellow, which is also the colour of the app icon.
 
-The other half of the name is ink. A focus sprint fills the screen with ink, and the ink drains as time passes. Time that you can see is easier to feel than a number.
+A focus sprint fills the sheet with ink, and the ink drains as time passes. Time that you can see is easier to feel than a number.
 
 One question at a time. Today never shows a list to weigh up unless the person asks for it.
 
 ## Colour
 
-- **One hue.** Every colour except text and danger comes from `--hue`. Set by `data-energy` on `<html>`: 295 low, 190 medium and resting, 38 high.
-- **Only the hue changes.** Lightness stays the same, so contrast holds for all three. If you change a lightness, check all three hues in light and dark.
-- **Accent** fills the main action, the chosen option, and the octopus.
-- **Tint** marks the one panel that matters on a screen, the active tab, and short status messages.
-- **Ink** is for time only: the countdown and the bar that leads back to it.
-- **Danger** is for errors and deleting. Never for a missed day, a late task, or a count.
-- The theme follows the operating system. There is no switch.
-- Add `.energy` to an element to preview another hue inside it.
+- **Four papers, one ink.** `sheet` is today's paper. `pear`, `blue`, `mint` and `coral` are the papers by name, only for choosing one. They never blend.
+- **Text is always ink.** Never put grey text on a sheet. Inside `.sheet`, `muted` is already full ink.
+- **The main action is ink too,** so it looks the same on every paper.
+- **Ink as a large area** is for time only: the countdown and the bar that leads back to it.
+- **Danger** is for errors and deleting. Never for a missed day, a late task, or a count. On a sheet, put it on `card`.
+- In the dark, the papers go deep and the ink goes pale. The theme follows the operating system. There is no switch.
+- `data-energy` on `<html>` picks the paper. `components/shell.tsx` repeats the four papers as hex for the browser bar, so change both.
 
 ## Type
 
-- **Bricolage Grotesque** for headings and the countdown. Its ink traps suit the name.
+- **Caprasimo** for headings, large figures and the countdown, through the `display` class. It has one weight. Never add a bold class to it.
 - **Atkinson Hyperlegible Next** for everything else. It is drawn to keep similar letters apart.
-- **Atkinson Hyperlegible Mono** only for keys that get copied.
-- Body text is 16px. Labels and small notes are 14px. Nothing is smaller except tab bar labels at 12px.
-- Sentence case everywhere. No uppercase labels.
+- **Atkinson Hyperlegible Mono** only for keys that get copied and the keyboard shortcut.
+- Body text is 16px. Labels and small notes are 15px.
+- Sentence case everywhere. No uppercase labels, and no small label above a heading. Put that fact in the sentence under it.
+- Do not join facts with dots. Use a gap, a comma or a new line.
 
 ## Layout
 
-- From 1024px: a 240px sidebar without a border, and one content column of up to 896px.
-- Below 1024px: a header with Capture, and a bottom tab bar.
-- **Stage** (24px corners, tint): one per screen at most. On Today it holds the current question or the one thing.
-- **Card** (16px corners, hairline border): everything else. Do not put cards inside cards. Use dividers for rows.
-- No shadows, except the `?` hint.
+- `Sheet` or `PageHeader` first, then `Below`. One sheet and one tear on a page.
+- `wrap` sets the width: 1152px at most, 20px gutters on a phone and 32px above.
+- `Section` puts its heading in the left margin from 1024px, and above the content on smaller screens.
+- No cards. Rows are parted by a thin rule, sections by space.
+- From 1024px the pages are named along the top. Below that they are in a bar at the bottom, in words, not icons.
 
 ## Components
 
 - `btn`: the main action. One per screen, or one per form.
 - `btnGhost`: a real alternative.
 - `btnQuiet`: a way out, or something rarely needed. Always underlined, so it reads as a control.
-- `choice`: one option out of a few, with `aria-pressed`.
+- `choice`: one option out of a few, with `aria-pressed`. A chosen key stays down.
+- The first two and `choice` are keys cut from card. Their lower edge is the thickness of the card, and they go down when pressed.
 - All are at least 44px tall.
 - `Octopus`: `awake`, `sleepy`, or `happy`. It is decoration, so the text beside it must carry the meaning. It never looks sad.
 - `FullScreen`: focus, closing the day, and the tour for new people. Nothing else takes over the screen. It is a native dialog, so Escape and focus work.
+- `SignedOut`: login, waiting for approval, and connecting an app.
 - `Hint`: the `?` beside a label. Text lives in `lib/hints.ts`.
 
 ## The tour
@@ -88,7 +90,7 @@ One question at a time. Today never shows a list to weigh up unless the person a
 
 ## Motion
 
-Only the colour change and the falling ink move. Both stop with reduced motion. Nothing loops.
+Only the change of paper, the falling ink and a pressed key move. All stop with reduced motion. Nothing loops.
 
 ## Words
 

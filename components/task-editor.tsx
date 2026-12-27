@@ -30,7 +30,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className={`block space-y-1 ${wide ? "sm:col-span-2" : ""}`}>
+    <label className={`block space-y-1.5 ${wide ? "sm:col-span-2" : ""}`}>
       <span className={label}>{name}</span>
       {children}
     </label>

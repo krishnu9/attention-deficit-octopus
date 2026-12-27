@@ -3,13 +3,7 @@
 import { useState } from "react";
 import type { Task } from "@/lib/client";
 import { suggestSteps } from "@/lib/steps";
-import {
-  BusyButton,
-  btnGhost,
-  btnQuiet,
-  input,
-  label,
-} from "@/components/ui";
+import { BusyButton, btnGhost, btnQuiet, input, label } from "@/components/ui";
 import { Hint } from "@/components/hint";
 
 /** Shows only the next tiny step of a task, and makes it smaller on request. */
@@ -40,10 +34,8 @@ export function FirstStep({
         <p className={`${label} flex items-center`}>
           Just start with <Hint k="firstStep" />
         </p>
-        <p className="mt-1 text-xl font-semibold text-balance">
-          {task.firstStep}
-        </p>
-        <div className="-ml-2.5 mt-1 flex flex-wrap">
+        <p className="display mt-2 text-3xl leading-tight">{task.firstStep}</p>
+        <div className="-ml-2.5 mt-3 flex flex-wrap">
           <button
             className={btnQuiet}
             disabled={busy}
@@ -80,7 +72,7 @@ export function FirstStep({
         <Hint k="firstStep" />
       </p>
       {offers.length ? (
-        <div className="mt-2 flex flex-col items-start gap-2">
+        <div className="mt-3 flex flex-col items-start gap-3">
           {offers.map((step) => (
             <button
               key={step}
@@ -94,7 +86,7 @@ export function FirstStep({
         </div>
       ) : null}
       <form
-        className="mt-2 flex gap-2"
+        className="mt-4 flex max-w-xl gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           if (own.trim()) void save(own.trim());
@@ -104,7 +96,9 @@ export function FirstStep({
           value={own}
           onChange={(event) => setOwn(event.target.value)}
           aria-label="Your own tiny step"
-          placeholder={offers.length ? "Or write your own" : "Two minutes or less"}
+          placeholder={
+            offers.length ? "Or write your own" : "Two minutes or less"
+          }
           autoFocus={Boolean(choosing)}
           className={input}
         />

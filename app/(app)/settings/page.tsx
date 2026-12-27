@@ -10,15 +10,15 @@ import { InstallHint } from "@/components/install-hint";
 import { useSignOut } from "@/components/nav";
 import { People } from "@/components/people";
 import {
+  Below,
   BusyButton,
-  Card,
   PageHeader,
+  Section,
   Skeleton,
   btnGhost,
   btnQuiet,
   input,
   label,
-  sectionTitle,
 } from "@/components/ui";
 import { useStored } from "@/components/use-stored";
 
@@ -58,11 +58,13 @@ export default function SettingsPage() {
   useEffect(() => {
     void loadKeys();
     // People who signed up with Google have no password to change.
-    void authClient.listAccounts().then(({ data }) =>
-      setHasPassword(
-        data?.some(({ providerId }) => providerId === "credential") ?? false,
-      ),
-    );
+    void authClient
+      .listAccounts()
+      .then(({ data }) =>
+        setHasPassword(
+          data?.some(({ providerId }) => providerId === "credential") ?? false,
+        ),
+      );
   }, []);
 
   async function createKey(event: React.FormEvent) {
@@ -79,7 +81,7 @@ export default function SettingsPage() {
         return;
       }
       setNewKey(data?.key ?? "");
-      setMessage("Copy the key now — it will not be shown again.");
+      setMessage("Copy the key now. It will not be shown again.");
       await loadKeys();
     } finally {
       setBusy(null);
@@ -109,7 +111,9 @@ export default function SettingsPage() {
         dueTime: String(form.get("dueTime") ?? ""),
       });
       setMessage(
-        error ? (error.message ?? "Could not save") : "Calendar settings saved.",
+        error
+          ? (error.message ?? "Could not save")
+          : "Calendar settings saved.",
       );
     } finally {
       setBusy(null);
@@ -156,222 +160,218 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <>
       <PageHeader title="Settings" hint={<Hint k="settings" />} />
 
-      {message ? (
-        <p
-          role="status"
-          aria-live="polite"
-          className="rounded-xl bg-tint px-4 py-3"
-        >
-          {message}
-        </p>
-      ) : null}
-
-      <Card>
-        <h2 className={sectionTitle}>Account</h2>
-        <p className="mt-2">{session?.user?.name}</p>
-        <p className="text-muted">{session?.user?.email}</p>
-        <InstallHint />
-        <BusyButton
-          className={`${btnGhost} mt-4 lg:hidden`}
-          busy={signingOut}
-          onClick={signOut}
-        >
-          {signingOut ? "Signing out" : "Sign out"}
-        </BusyButton>
-      </Card>
-
-      <People />
-
-      <Card>
-        <h2 className={sectionTitle}>Tour</h2>
-        <p className="mt-2 text-muted">
-          Five short steps through how Inky works. Skip any you like.
-        </p>
-        <button
-          className={`${btnGhost} mt-4`}
-          onClick={() => {
-            setTour(TOUR_START);
-            router.push("/today");
-          }}
-        >
-          Show me around
-        </button>
-      </Card>
-
-      <ConnectedApps />
-
-      <Card>
-        <h2 className={`${sectionTitle} flex items-center`}>
-          Agent API keys <Hint k="agentKeys" />
-        </h2>
-        <div className="mt-3 space-y-2" aria-busy={loadingKeys}>
-          {loadingKeys ? <Skeleton className="h-11 w-full" /> : null}
-          {keys.map((key) => (
-            <div
-              key={key.id}
-              className="flex items-center justify-between gap-2 rounded-xl border border-border py-2 pl-4 pr-2"
-              aria-busy={busy === `delete:${key.id}`}
-            >
-              <span>
-                {key.name || "key"}
-                <span className="ml-2 font-mono text-sm text-muted">
-                  {key.start}…
-                </span>
-              </span>
-              <button
-                disabled={busy === `delete:${key.id}`}
-                className={`${btnQuiet} shrink-0 text-danger!`}
-                onClick={() => deleteKey(key.id)}
-              >
-                {busy === `delete:${key.id}` ? "Revoking…" : "Revoke"}
-              </button>
-            </div>
-          ))}
-          {!loadingKeys && keys.length === 0 ? (
-            <p className="text-muted">No keys yet.</p>
-          ) : null}
-        </div>
-        <form onSubmit={createKey} className="mt-3 flex gap-2">
-          <input
-            value={keyName}
-            onChange={(event) => setKeyName(event.target.value)}
-            placeholder="Key name"
-            aria-label="Key name"
-            className={input}
-          />
-          <BusyButton
-            className={`${btnGhost} whitespace-nowrap`}
-            busy={busy === "create"}
+      <Below>
+        {message ? (
+          <p
+            role="status"
+            aria-live="polite"
+            className="rounded-[0.625rem] bg-sheet px-4 py-3 font-medium"
           >
-            {busy === "create" ? "Creating" : "Create key"}
-          </BusyButton>
-        </form>
-        {newKey ? (
-          <div className="mt-3">
-            <p className="text-sm text-muted">Your new key:</p>
-            <code className="mt-1 block break-all rounded-xl bg-tint p-3 font-mono text-sm">
-              {newKey}
-            </code>
-          </div>
+            {message}
+          </p>
         ) : null}
-        <p className="mt-3 text-sm text-muted">
-          Use it as <code>Authorization: Bearer &lt;key&gt;</code>.
-        </p>
-      </Card>
 
-      <Card>
-        <h2 className={`${sectionTitle} flex items-center`}>
-          Calendar <Hint k="calendar" />
-        </h2>
-        <form
-          key={session?.user?.id ?? "loading"}
-          onSubmit={saveCalendar}
-          className="mt-4 space-y-3"
-        >
-          <label className="block">
-              <span className={label}>Calendar ID</span>
-              <input
-              name="calendarId"
-              defaultValue={session?.user?.calendarId ?? ""}
-              placeholder="you@gmail.com"
-              className={`${input} mt-1`}
-            />
-            </label>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block">
-              <span className={label}>Timezone</span>
-              <input
-                name="timezone"
-                defaultValue={session?.user?.timezone ?? "Asia/Kolkata"}
-                className={`${input} mt-1`}
-              />
-            </label>
-            <label className="block">
-              <span className={label}>Highlight time</span>
-              <input
-                type="time"
-                name="highlightTime"
-                defaultValue={session?.user?.highlightTime ?? "09:00"}
-                className={`${input} mt-1`}
-              />
-            </label>
-            <label className="block">
-              <span className={label}>Micro time</span>
-              <input
-                type="time"
-                name="microTime"
-                defaultValue={session?.user?.microTime ?? "20:00"}
-                className={`${input} mt-1`}
-              />
-            </label>
-            <label className="block">
-              <span className={label}>Due task time</span>
-              <input
-                type="time"
-                name="dueTime"
-                defaultValue={session?.user?.dueTime ?? "09:00"}
-                className={`${input} mt-1`}
-              />
-            </label>
-          </div>
-          <div className="flex gap-2 pt-1">
-            <BusyButton busy={busy === "calendar"} type="submit">
-              {busy === "calendar" ? "Saving" : "Save"}
-            </BusyButton>
-            <BusyButton
-              className={btnGhost}
-              busy={busy === "test"}
-              type="button"
-              onClick={testCalendar}
-            >
-              {busy === "test" ? "Testing" : "Test calendar"}
-            </BusyButton>
-          </div>
-        </form>
-      </Card>
+        <Section title="Account">
+          <p className="text-xl font-medium">{session?.user?.name}</p>
+          <p className="text-muted">{session?.user?.email}</p>
+          <InstallHint />
+          <BusyButton
+            className={`${btnGhost} mt-4`}
+            busy={signingOut}
+            onClick={signOut}
+          >
+            {signingOut ? "Signing out" : "Sign out"}
+          </BusyButton>
+        </Section>
 
-      {hasPassword ? (
-        <Card>
-          <h2 className={sectionTitle}>Change password</h2>
-          <form onSubmit={changePassword} className="mt-3 space-y-2">
+        <People />
+
+        <Section title="Tour">
+          <p className="text-muted">
+            Five short steps through how Inky works. Skip any you like.
+          </p>
+          <button
+            className={`${btnGhost} mt-4`}
+            onClick={() => {
+              setTour(TOUR_START);
+              router.push("/today");
+            }}
+          >
+            Show me around
+          </button>
+        </Section>
+
+        <ConnectedApps />
+
+        <Section title="Agent API keys" hint={<Hint k="agentKeys" />}>
+          <div className="divide-y divide-rule" aria-busy={loadingKeys}>
+            {loadingKeys ? <Skeleton className="h-11 w-full" /> : null}
+            {keys.map((key) => (
+              <div
+                key={key.id}
+                className="flex items-center justify-between gap-2 py-2"
+                aria-busy={busy === `delete:${key.id}`}
+              >
+                <span>
+                  {key.name || "key"}
+                  <span className="ml-2 font-mono text-sm text-muted">
+                    {key.start}…
+                  </span>
+                </span>
+                <button
+                  disabled={busy === `delete:${key.id}`}
+                  className={`${btnQuiet} shrink-0 text-danger!`}
+                  onClick={() => deleteKey(key.id)}
+                >
+                  {busy === `delete:${key.id}` ? "Revoking…" : "Revoke"}
+                </button>
+              </div>
+            ))}
+            {!loadingKeys && keys.length === 0 ? (
+              <p className="text-muted">No keys yet.</p>
+            ) : null}
+          </div>
+          <form onSubmit={createKey} className="mt-3 flex max-w-2xl gap-3">
             <input
-              type="password"
-              value={passwords.currentPassword}
-              onChange={(event) =>
-                setPasswords({
-                  ...passwords,
-                  currentPassword: event.target.value,
-                })
-              }
-              placeholder="Current password"
-              aria-label="Current password"
-              autoComplete="current-password"
-              className={input}
-            />
-            <input
-              type="password"
-              value={passwords.newPassword}
-              onChange={(event) =>
-                setPasswords({ ...passwords, newPassword: event.target.value })
-              }
-              placeholder="New password"
-              aria-label="New password"
-              autoComplete="new-password"
+              value={keyName}
+              onChange={(event) => setKeyName(event.target.value)}
+              placeholder="Key name"
+              aria-label="Key name"
               className={input}
             />
             <BusyButton
-              className={btnGhost}
-              busy={busy === "password"}
-              type="submit"
+              className={`${btnGhost} whitespace-nowrap`}
+              busy={busy === "create"}
             >
-              {busy === "password" ? "Changing" : "Change password"}
+              {busy === "create" ? "Creating" : "Create key"}
             </BusyButton>
           </form>
-        </Card>
-      ) : null}
-    </div>
+          {newKey ? (
+            <div className="mt-3">
+              <p className="text-sm text-muted">Your new key:</p>
+              <code className="mt-1 block break-all rounded-[0.625rem] border border-field bg-card p-3 font-mono text-sm">
+                {newKey}
+              </code>
+            </div>
+          ) : null}
+          <p className="mt-3 text-muted">
+            Use it as <code>Authorization: Bearer &lt;key&gt;</code>.
+          </p>
+        </Section>
+
+        <Section title="Calendar" hint={<Hint k="calendar" />}>
+          <form
+            key={session?.user?.id ?? "loading"}
+            onSubmit={saveCalendar}
+            className="max-w-2xl space-y-4"
+          >
+            <label className="block">
+              <span className={label}>Calendar ID</span>
+              <input
+                name="calendarId"
+                defaultValue={session?.user?.calendarId ?? ""}
+                placeholder="you@gmail.com"
+                className={`${input} mt-1`}
+              />
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className={label}>Timezone</span>
+                <input
+                  name="timezone"
+                  defaultValue={session?.user?.timezone ?? "Asia/Kolkata"}
+                  className={`${input} mt-1`}
+                />
+              </label>
+              <label className="block">
+                <span className={label}>Highlight time</span>
+                <input
+                  type="time"
+                  name="highlightTime"
+                  defaultValue={session?.user?.highlightTime ?? "09:00"}
+                  className={`${input} mt-1`}
+                />
+              </label>
+              <label className="block">
+                <span className={label}>Micro time</span>
+                <input
+                  type="time"
+                  name="microTime"
+                  defaultValue={session?.user?.microTime ?? "20:00"}
+                  className={`${input} mt-1`}
+                />
+              </label>
+              <label className="block">
+                <span className={label}>Due task time</span>
+                <input
+                  type="time"
+                  name="dueTime"
+                  defaultValue={session?.user?.dueTime ?? "09:00"}
+                  className={`${input} mt-1`}
+                />
+              </label>
+            </div>
+            <div className="flex gap-3 pt-1">
+              <BusyButton busy={busy === "calendar"} type="submit">
+                {busy === "calendar" ? "Saving" : "Save"}
+              </BusyButton>
+              <BusyButton
+                className={btnGhost}
+                busy={busy === "test"}
+                type="button"
+                onClick={testCalendar}
+              >
+                {busy === "test" ? "Testing" : "Test calendar"}
+              </BusyButton>
+            </div>
+          </form>
+        </Section>
+
+        {hasPassword ? (
+          <Section title="Change password">
+            <form onSubmit={changePassword} className="max-w-md space-y-3">
+              <input
+                type="password"
+                value={passwords.currentPassword}
+                onChange={(event) =>
+                  setPasswords({
+                    ...passwords,
+                    currentPassword: event.target.value,
+                  })
+                }
+                placeholder="Current password"
+                aria-label="Current password"
+                autoComplete="current-password"
+                className={input}
+              />
+              <input
+                type="password"
+                value={passwords.newPassword}
+                onChange={(event) =>
+                  setPasswords({
+                    ...passwords,
+                    newPassword: event.target.value,
+                  })
+                }
+                placeholder="New password"
+                aria-label="New password"
+                autoComplete="new-password"
+                className={input}
+              />
+              <BusyButton
+                className={btnGhost}
+                busy={busy === "password"}
+                type="submit"
+              >
+                {busy === "password" ? "Changing" : "Change password"}
+              </BusyButton>
+            </form>
+          </Section>
+        ) : null}
+      </Below>
+    </>
   );
 }

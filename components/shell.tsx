@@ -8,8 +8,8 @@ import { countdown, duration } from "@/lib/countdown";
 import { CaptureForm } from "@/components/capture-form";
 import { FocusView } from "@/components/focus-view";
 import { Icon } from "@/components/icons";
-import Sidebar, { Brand, TabBar } from "@/components/nav";
-import { btnGhost } from "@/components/ui";
+import { Brand, TabBar, TopLinks } from "@/components/nav";
+import { btnGhost, wrap } from "@/components/ui";
 import { useOfflineSync, useOnline } from "@/components/use-offline";
 import { useNow, useSprint } from "@/components/use-sprint";
 import { useStored } from "@/components/use-stored";
@@ -17,7 +17,8 @@ import { useToday } from "@/components/use-today";
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  (target.isContentEditable ||
+    /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
 export default function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -53,66 +54,67 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh">
-      {bare ? null : (
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 lg:block">
-          <Sidebar
-            capturing={capturing}
-            onCapture={canCapture ? toggleCapture : undefined}
-          />
-        </aside>
-      )}
+      <header className="sheet sticky top-0 z-30 pt-[env(safe-area-inset-top)]">
+        {bare ? null : (
+          <div
+            className={`${wrap} flex h-17 items-center justify-between gap-6 lg:h-20`}
+          >
+            <Brand />
+            <TopLinks />
+            {canCapture ? (
+              <button
+                type="button"
+                aria-expanded={capturing}
+                aria-controls="quick-capture"
+                aria-keyshortcuts="c"
+                onClick={toggleCapture}
+                className={btnGhost}
+              >
+                <Icon name={capturing ? "close" : "plus"} />
+                {capturing ? "Close" : "Capture"}
+                <kbd className="ml-1 font-mono text-sm font-normal text-fg/70 max-lg:hidden">
+                  C
+                </kbd>
+              </button>
+            ) : null}
+          </div>
+        )}
 
-      <div className={bare ? "" : "lg:pl-60"}>
-        <header className="sticky top-0 z-30 bg-bg pt-[env(safe-area-inset-top)]">
-          {bare ? null : (
-            <div className="flex h-16 items-center justify-between px-4 sm:px-8 lg:hidden">
-              <Brand />
-              {canCapture ? (
-                <button
-                  type="button"
-                  aria-expanded={capturing}
-                  aria-controls="quick-capture"
-                  onClick={toggleCapture}
-                  className={btnGhost}
-                >
-                  <Icon name={capturing ? "close" : "plus"} />
-                  {capturing ? "Close" : "Capture"}
-                </button>
-              ) : null}
-            </div>
-          )}
+        {capturing ? (
+          <div id="quick-capture" className={`${wrap} pb-4 pt-1`}>
+            <CaptureForm autoFocus confirm />
+          </div>
+        ) : null}
 
-          {capturing ? (
-            <div
-              id="quick-capture"
-              className="mx-auto w-full max-w-4xl px-4 pb-3 sm:px-8 lg:pt-5"
-            >
-              <CaptureForm autoFocus confirm />
-            </div>
-          ) : null}
+        {!online ? (
+          <p
+            role="status"
+            className="bg-card px-4 py-2 text-center text-[0.9375rem] font-medium"
+          >
+            You are offline. You can still capture.
+          </p>
+        ) : null}
 
-          {!online ? (
-            <p
-              role="status"
-              className="bg-tint px-4 py-2 text-center text-sm font-medium"
-            >
-              You are offline. You can still capture.
-            </p>
-          ) : null}
+        <RunningBar />
+      </header>
 
-          <RunningBar />
-        </header>
-
-        <main className="mx-auto w-full max-w-4xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4 sm:px-8 lg:pb-16 lg:pt-10">
-          {children}
-        </main>
-      </div>
+      <main className="pb-[calc(8rem+env(safe-area-inset-bottom))] lg:pb-24">
+        {children}
+      </main>
 
       {bare ? null : <TabBar />}
       <FocusView />
     </div>
   );
 }
+
+/** The papers from globals.css in light and dark, as the browser bar needs them. */
+const sheets = {
+  none: ["#f5d243", "#66460c"],
+  low: ["#91c6e6", "#174365"],
+  med: ["#85ddaf", "#1b4a35"],
+  high: ["#fe927b", "#733024"],
+} as const;
 
 /** Colours the app by the energy set for today. See globals.css. */
 function useEnergyColour() {
@@ -128,6 +130,11 @@ function useEnergyColour() {
     else delete document.documentElement.dataset.energy;
     // The layout reads this before the first paint.
     localStorage.setItem("inky.energy", `${plan.date}:${energy ?? ""}`);
+    // Phones paint the bar above the page in the same paper.
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+      const dark = meta.getAttribute("media")?.includes("dark");
+      meta.setAttribute("content", sheets[energy ?? "none"][dark ? 1 : 0]);
+    }
   }, [plan, energy]);
 }
 
@@ -142,10 +149,10 @@ function RunningBar() {
   const { remaining, elapsed, finished } = countdown(sprint, now);
   const name = sprint.kind === "break" ? "Break" : "Focus";
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-2 sm:px-8 lg:pt-5">
+    <div className={`${wrap} pb-3`}>
       <button
         onClick={() => setMinimised(null)}
-        className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-ink px-4 py-2 text-left font-semibold text-ink-fg"
+        className="flex min-h-12 w-full items-center gap-2 rounded-[0.625rem] bg-ink px-4 py-2 text-left font-semibold text-ink-fg"
       >
         <Icon name="clock" className="h-5 w-5" />
         <span className="flex-1">

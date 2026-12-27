@@ -15,7 +15,6 @@ import {
   ErrorText,
   btnGhost,
   btnQuiet,
-  card,
   input,
   sectionTitle,
 } from "@/components/ui";
@@ -70,7 +69,12 @@ export function BrainDump({
       });
       const raw = text.split("\n")[index];
       await store(removeLine(text, index));
-      setUndo({ text: `“${title}” is in your inbox.`, index, raw, taskId: task.id });
+      setUndo({
+        text: `“${title}” is in your inbox.`,
+        index,
+        raw,
+        taskId: task.id,
+      });
       void refreshTasks();
     });
 
@@ -109,24 +113,30 @@ export function BrainDump({
   const count = dumpLines(leftover?.text).length;
 
   return (
-    <section className={card}>
+    <section>
       <div className="flex min-h-11 items-center justify-between gap-2">
-        <h2 className={`${sectionTitle} flex items-center`}>
+        <h2 className={sectionTitle}>
           Brain dump <Hint k="brainDump" />
         </h2>
         {showSorting ? (
-          <button className={btnGhost} onClick={() => setSorting(false)}>
+          <button
+            className={`${btnGhost} shrink-0 whitespace-nowrap`}
+            onClick={() => setSorting(false)}
+          >
             Back to writing
           </button>
         ) : lines.length ? (
-          <button className={btnGhost} onClick={() => setSorting(true)}>
+          <button
+            className={`${btnGhost} shrink-0 whitespace-nowrap`}
+            onClick={() => setSorting(true)}
+          >
             Sort it
           </button>
         ) : null}
       </div>
 
       {showSorting ? (
-        <ul className="mt-3 divide-y divide-border">
+        <ul className="mt-3 divide-y divide-rule">
           {lines.map((line) => (
             <li
               key={`${line.index}-${line.text}`}
@@ -167,9 +177,9 @@ export function BrainDump({
           onBlur={() => {
             if (draft !== null) void run("save", () => store(draft));
           }}
-          rows={5}
+          rows={6}
           placeholder="Empty your head, one thought per line. Order doesn't matter."
-          className={`${input} mt-3 resize-y`}
+          className={`${input} lined mt-3 resize-y`}
         />
       )}
 
@@ -177,11 +187,7 @@ export function BrainDump({
         {undo && showSorting ? (
           <p className="mt-2 flex flex-wrap items-center text-muted">
             {undo.text}
-            <button
-              className={btnQuiet}
-              disabled={blocked}
-              onClick={takeBack}
-            >
+            <button className={btnQuiet} disabled={blocked} onClick={takeBack}>
               Undo
             </button>
           </p>

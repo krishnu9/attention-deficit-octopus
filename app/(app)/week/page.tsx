@@ -15,16 +15,15 @@ import { addDays } from "@/lib/time";
 import { Hint } from "@/components/hint";
 import { Icon } from "@/components/icons";
 import {
+  Below,
   BusyButton,
   ErrorText,
   LoadError,
   PageHeader,
-  Skeleton,
+  Section,
   btnGhost,
-  card,
   input,
   label,
-  sectionTitle,
 } from "@/components/ui";
 import { useBusy } from "@/components/use-busy";
 import { dateWords } from "@/components/use-today";
@@ -82,73 +81,82 @@ export default function WeekPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <PageHeader title="Week">Where did the time actually go?</PageHeader>
-        <div className="flex items-center gap-2">
-          <button
-            className={`${btnGhost} px-2.5!`}
-            aria-label="Previous week"
-            disabled={!week}
-            onClick={() => move(-7)}
-          >
-            <Icon name="back" className="h-5 w-5" />
-          </button>
-          <p
-            aria-live="polite"
-            className="min-w-36 text-center font-semibold tabular-nums"
-          >
-            {week
-              ? `${dateWords(week, short)} – ${dateWords(addDays(week, 6), short)}`
-              : ""}
-          </p>
-          <button
-            className={`${btnGhost} px-2.5!`}
-            aria-label="Next week"
-            disabled={!week || week >= thisWeek}
-            onClick={() => move(7)}
-          >
-            <Icon name="forward" className="h-5 w-5" />
-          </button>
+    <>
+      <PageHeader
+        title="Week"
+        note="Where did the time actually go?"
+        aside={
+          <div className="flex items-center gap-2">
+            <button
+              className={`${btnGhost} px-2.5!`}
+              aria-label="Previous week"
+              disabled={!week}
+              onClick={() => move(-7)}
+            >
+              <Icon name="back" className="h-5 w-5" />
+            </button>
+            <p
+              aria-live="polite"
+              className="min-w-36 text-center font-semibold tabular-nums"
+            >
+              {week
+                ? `${dateWords(week, short)} to ${dateWords(addDays(week, 6), short)}`
+                : ""}
+            </p>
+            <button
+              className={`${btnGhost} px-2.5!`}
+              aria-label="Next week"
+              disabled={!week || week >= thisWeek}
+              onClick={() => move(7)}
+            >
+              <Icon name="forward" className="h-5 w-5" />
+            </button>
+          </div>
+        }
+      >
+        <div className="mt-9 min-h-64 sm:mt-12 lg:min-h-36">
+          {summary ? (
+            <dl className="grid grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-8 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] lg:items-end">
+              <Fact
+                big
+                value={duration(summary.sprintMinutes)}
+                name={`of focus, in ${summary.sprints} ${summary.sprints === 1 ? "timer" : "timers"}`}
+                hint="weekFocus"
+              />
+              <Fact
+                value={String(summary.highlightsDone)}
+                name={`of ${summary.highlightsSet} highlights done`}
+                hint="weekHighlights"
+              />
+              <Fact
+                value={String(summary.tasksDone)}
+                name={summary.tasksDone === 1 ? "task done" : "tasks done"}
+              />
+              <Fact
+                value={String(summary.microDone)}
+                name={
+                  summary.microDone === 1
+                    ? "two-minute habit"
+                    : "two-minute habits"
+                }
+                hint="weekMicro"
+              />
+            </dl>
+          ) : error ? (
+            <LoadError
+              message="Could not load this week."
+              onRetry={() => retrySummary()}
+            />
+          ) : null}
         </div>
-      </div>
+      </PageHeader>
 
-      {error ? (
-        <LoadError
-          message="Could not load this week."
-          onRetry={() => retrySummary()}
-        />
-      ) : null}
-
-      {summary ? (
-        <>
-          <dl className="grid gap-x-8 gap-y-6 rounded-3xl bg-tint p-6 sm:grid-cols-2 sm:p-8">
-            <Fact
-              value={duration(summary.sprintMinutes)}
-              name={`of focus, in ${summary.sprints} ${summary.sprints === 1 ? "timer" : "timers"}`}
-              hint="weekFocus"
-            />
-            <Fact
-              value={String(summary.highlightsDone)}
-              name={`of ${summary.highlightsSet} highlights done`}
-              hint="weekHighlights"
-            />
-            <Fact
-              value={String(summary.tasksDone)}
-              name={summary.tasksDone === 1 ? "task done" : "tasks done"}
-            />
-            <Fact
-              value={String(summary.microDone)}
-              name={summary.microDone === 1 ? "two-minute habit" : "two-minute habits"}
-              hint="weekMicro"
-            />
-          </dl>
-
-          <div className="grid items-start gap-5 md:grid-cols-2">
-            <section className={card}>
-              <h2 className={sectionTitle}>What helped</h2>
+      <Below>
+        {summary ? (
+          <>
+            <Section title="What helped">
               {summary.helped.length ? (
-                <ul className="mt-2 divide-y divide-border">
+                <ul className="-mt-2.5 divide-y divide-rule text-lg">
                   {summary.helped.map((entry) => (
                     <li key={entry.date} className="flex gap-4 py-2.5">
                       <span className="w-10 shrink-0 text-muted">
@@ -159,15 +167,14 @@ export default function WeekPage() {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-2 text-muted">
+                <p className="text-muted">
                   Close a day on Today, and what helped shows up here.
                 </p>
               )}
-            </section>
+            </Section>
 
-            <section className={card}>
-              <h2 className={sectionTitle}>Good to know</h2>
-              <div className="mt-2 space-y-3">
+            <Section title="Good to know">
+              <div className="max-w-2xl space-y-3 text-lg">
                 <p>
                   {summary.estimateMin && summary.actualMin
                     ? `You guessed ${duration(summary.estimateMin)} for finished tasks and spent ${duration(summary.actualMin)}.`
@@ -185,46 +192,45 @@ export default function WeekPage() {
                   </p>
                 ) : null}
               </div>
-            </section>
-          </div>
-        </>
-      ) : error ? null : (
-        <Skeleton className="h-64 w-full rounded-3xl!" />
-      )}
+            </Section>
+          </>
+        ) : null}
 
-      <section className={card}>
-        <h2 className={`${sectionTitle} flex items-center`}>
-          Look back <Hint k="review" />
-        </h2>
-        <form
-          key={`${week}-${review?.id ?? "new"}`}
-          onSubmit={saveReview}
-          onChange={() => setSaved("")}
-          className="mt-3 space-y-4"
-        >
-          {questions.map(([key, question]) => (
-            <label key={key} className="block space-y-1">
-              <span className={label}>{question}</span>
-              <textarea
-                name={key}
-                rows={2}
-                defaultValue={review?.[key] ?? ""}
-                className={`${input} resize-y`}
-              />
-            </label>
-          ))}
-          <div className="flex items-center gap-3">
-            <BusyButton busy={busy === "review"} disabled={!week} type="submit">
-              Save
-            </BusyButton>
-            <span role="status" className="text-muted">
-              {saved}
-            </span>
-          </div>
-          <ErrorText>{actionError}</ErrorText>
-        </form>
-      </section>
-    </div>
+        <Section title="Look back" hint={<Hint k="review" />}>
+          <form
+            key={`${week}-${review?.id ?? "new"}`}
+            onSubmit={saveReview}
+            onChange={() => setSaved("")}
+            className="max-w-2xl space-y-5"
+          >
+            {questions.map(([key, question]) => (
+              <label key={key} className="block space-y-1.5">
+                <span className={label}>{question}</span>
+                <textarea
+                  name={key}
+                  rows={2}
+                  defaultValue={review?.[key] ?? ""}
+                  className={`${input} resize-y`}
+                />
+              </label>
+            ))}
+            <div className="flex items-center gap-3">
+              <BusyButton
+                busy={busy === "review"}
+                disabled={!week}
+                type="submit"
+              >
+                Save
+              </BusyButton>
+              <span role="status" className="text-muted">
+                {saved}
+              </span>
+            </div>
+            <ErrorText>{actionError}</ErrorText>
+          </form>
+        </Section>
+      </Below>
+    </>
   );
 }
 
@@ -232,18 +238,25 @@ function Fact({
   value,
   name,
   hint,
+  big = false,
 }: {
   value: string;
   name: string;
   hint?: HintKey;
+  /** The one figure that leads. */
+  big?: boolean;
 }) {
   return (
-    <div className="flex flex-col-reverse justify-end">
-      <dt className="flex items-center">
+    <div
+      className={`flex min-w-0 flex-col-reverse justify-end ${big ? "max-lg:col-span-3" : ""}`}
+    >
+      <dt className={`mt-1 ${big ? "text-lg" : "leading-snug"}`}>
         {name}
         {hint ? <Hint k={hint} /> : null}
       </dt>
-      <dd className="font-display text-4xl font-bold tracking-tight">
+      <dd
+        className={`display leading-none ${big ? "text-7xl sm:text-8xl" : "text-5xl"}`}
+      >
         {value}
       </dd>
     </div>
