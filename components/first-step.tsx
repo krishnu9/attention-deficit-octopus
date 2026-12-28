@@ -34,8 +34,10 @@ export function FirstStep({
         <p className={`${label} flex items-center`}>
           Just start with <Hint k="firstStep" />
         </p>
-        <p className="display mt-2 text-3xl leading-tight">{task.firstStep}</p>
-        <div className="-ml-2.5 mt-3 flex flex-wrap">
+        <p className="mt-1.5 max-w-xl text-2xl font-medium leading-snug sm:text-[1.75rem]">
+          {task.firstStep}
+        </p>
+        <div className="-ml-2.5 mt-1 flex flex-wrap sm:mt-3">
           <button
             className={btnQuiet}
             disabled={busy}

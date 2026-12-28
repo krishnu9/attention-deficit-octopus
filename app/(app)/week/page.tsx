@@ -10,7 +10,6 @@ import {
   type Summary,
 } from "@/lib/client";
 import { duration } from "@/lib/countdown";
-import type { HintKey } from "@/lib/hints";
 import { addDays } from "@/lib/time";
 import { Hint } from "@/components/hint";
 import { Icon } from "@/components/icons";
@@ -21,12 +20,15 @@ import {
   LoadError,
   PageHeader,
   Section,
+  Skeleton,
+  bigTitle,
   btnGhost,
   input,
   label,
 } from "@/components/ui";
 import { useBusy } from "@/components/use-busy";
-import { dateWords } from "@/components/use-today";
+import { dateWords, useToday } from "@/components/use-today";
+import { WeekChart } from "@/components/week-chart";
 
 const short = { month: "short", day: "numeric" } as const;
 
@@ -37,6 +39,7 @@ const questions = [
 ] as const;
 
 export default function WeekPage() {
+  const date = useToday();
   const [thisWeek, setThisWeek] = useState("");
   const [week, setWeek] = useState("");
   useEffect(() => {
@@ -84,7 +87,6 @@ export default function WeekPage() {
     <>
       <PageHeader
         title="Week"
-        note="Where did the time actually go?"
         aside={
           <div className="flex items-center gap-2">
             <button
@@ -114,40 +116,53 @@ export default function WeekPage() {
           </div>
         }
       >
-        <div className="mt-9 min-h-64 sm:mt-12 lg:min-h-36">
+        <div className="mt-8 min-h-[30rem] sm:mt-10">
           {summary ? (
-            <dl className="grid grid-cols-3 gap-x-4 gap-y-8 sm:gap-x-8 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))] lg:items-end">
-              <Fact
-                big
-                value={duration(summary.sprintMinutes)}
-                name={`of focus, in ${summary.sprints} ${summary.sprints === 1 ? "timer" : "timers"}`}
-                hint="weekFocus"
-              />
-              <Fact
-                value={String(summary.highlightsDone)}
-                name={`of ${summary.highlightsSet} highlights done`}
-                hint="weekHighlights"
-              />
-              <Fact
-                value={String(summary.tasksDone)}
-                name={summary.tasksDone === 1 ? "task done" : "tasks done"}
-              />
-              <Fact
-                value={String(summary.microDone)}
-                name={
-                  summary.microDone === 1
-                    ? "two-minute habit"
-                    : "two-minute habits"
-                }
-                hint="weekMicro"
-              />
-            </dl>
+            <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_19rem]">
+              <div className="lg:order-last lg:self-end">
+                <p className={bigTitle}>{duration(summary.sprintMinutes)}</p>
+                <p className="mt-2 text-lg">
+                  {summary.sprints
+                    ? `of real focus, in ${summary.sprints} ${summary.sprints === 1 ? "timer" : "timers"}`
+                    : "of focus. A week can go like that."}
+                  <Hint k="weekFocus" />
+                </p>
+                <ul className="mt-6 space-y-2 text-lg empty:hidden">
+                  {summary.tasksDone ? (
+                    <li>
+                      {summary.tasksDone}{" "}
+                      {summary.tasksDone === 1 ? "task" : "tasks"} done
+                    </li>
+                  ) : null}
+                  {summary.highlightsDone ? (
+                    <li>
+                      {summary.highlightsDone} of {summary.highlightsSet}{" "}
+                      {summary.highlightsSet === 1 ? "highlight" : "highlights"}{" "}
+                      done
+                      <Hint k="weekHighlights" />
+                    </li>
+                  ) : null}
+                  {summary.microDone ? (
+                    <li>
+                      {summary.microDone}{" "}
+                      {summary.microDone === 1
+                        ? "two-minute habit"
+                        : "two-minute habits"}
+                      <Hint k="weekMicro" />
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+              <WeekChart days={summary.days} today={date} />
+            </div>
           ) : error ? (
             <LoadError
               message="Could not load this week."
               onRetry={() => retrySummary()}
             />
-          ) : null}
+          ) : (
+            <Skeleton className="h-72 w-full sm:h-96" />
+          )}
         </div>
       </PageHeader>
 
@@ -231,34 +246,5 @@ export default function WeekPage() {
         </Section>
       </Below>
     </>
-  );
-}
-
-function Fact({
-  value,
-  name,
-  hint,
-  big = false,
-}: {
-  value: string;
-  name: string;
-  hint?: HintKey;
-  /** The one figure that leads. */
-  big?: boolean;
-}) {
-  return (
-    <div
-      className={`flex min-w-0 flex-col-reverse justify-end ${big ? "max-lg:col-span-3" : ""}`}
-    >
-      <dt className={`mt-1 ${big ? "text-lg" : "leading-snug"}`}>
-        {name}
-        {hint ? <Hint k={hint} /> : null}
-      </dt>
-      <dd
-        className={`display leading-none ${big ? "text-7xl sm:text-8xl" : "text-5xl"}`}
-      >
-        {value}
-      </dd>
-    </div>
   );
 }

@@ -15,12 +15,14 @@ import {
   PageHeader,
   Section,
   Skeleton,
+  btn,
   btnGhost,
   btnQuiet,
   sectionTitle,
 } from "@/components/ui";
 import { usePendingCaptures } from "@/components/use-offline";
 import { useTasks } from "@/components/use-tasks";
+import { useWide } from "@/components/use-wide";
 
 export default function InboxPage() {
   const {
@@ -35,6 +37,7 @@ export default function InboxPage() {
     remove,
   } = useTasks();
   const pending = usePendingCaptures();
+  const wide = useWide();
   const [editing, setEditing] = useState<string | null>(null);
   const [completed, setCompleted] = useState<Task | null>(null);
 
@@ -46,33 +49,67 @@ export default function InboxPage() {
     if (await save(task.id, { status: task.status })) setCompleted(null);
   }
 
-  const rows = (tasks: Task[], actions: (task: Task) => React.ReactNode) => (
-    <ul className="-mt-2 divide-y divide-rule">
-      {tasks.map((task) => (
-        <TaskRow
-          key={task.id}
-          task={task}
-          open={editing === task.id}
-          onToggle={() => setEditing(editing === task.id ? null : task.id)}
-          onComplete={() => complete(task)}
-          onSave={save}
-          onDelete={remove}
-        >
-          {actions(task)}
-        </TaskRow>
-      ))}
-    </ul>
-  );
+  // A wide screen keeps one task open beside the list, so sorting is one press
+  // for each. When a task moves on, the next in line takes its place.
+  const everything = [...inbox, ...active, ...someday];
+  const shown = wide
+    ? (everything.find((task) => task.id === editing) ?? inbox[0] ?? active[0])
+    : undefined;
+
+  function setStatus(task: Task, status: Task["status"]) {
+    if (task.id === editing) {
+      const next = inbox[inbox.indexOf(task) + 1];
+      setEditing(task.status === "inbox" && next ? next.id : null);
+    }
+    void save(task.id, { status });
+  }
 
   const move = (task: Task, status: Task["status"], name: string) => (
     <button
       type="button"
-      className={status === "active" ? btnGhost : btnQuiet}
+      className={
+        status === "someday"
+          ? btnQuiet
+          : wide && status === "active"
+            ? btn
+            : btnGhost
+      }
       aria-label={`${name}: ${task.title}`}
-      onClick={() => save(task.id, { status })}
+      onClick={() => setStatus(task, status)}
     >
       {name}
     </button>
+  );
+
+  const actions = (task: Task) =>
+    task.status === "inbox" ? (
+      <>
+        {move(task, "active", "I'll do this")}
+        {move(task, "someday", "Someday")}
+      </>
+    ) : task.status === "someday" ? (
+      move(task, "inbox", "Bring back")
+    ) : null;
+
+  const rows = (tasks: Task[]) => (
+    <ul>
+      {tasks.map((task) => (
+        <TaskRow
+          key={task.id}
+          task={task}
+          chosen={shown?.id === task.id}
+          open={!wide && editing === task.id}
+          onToggle={() =>
+            setEditing(!wide && editing === task.id ? null : task.id)
+          }
+          onComplete={() => complete(task)}
+          onSave={save}
+          onDelete={remove}
+        >
+          {wide ? null : actions(task)}
+        </TaskRow>
+      ))}
+    </ul>
   );
 
   const empty = !isLoading && !loadError && !inbox.length && !active.length;
@@ -98,7 +135,7 @@ export default function InboxPage() {
         {completed ? (
           <div
             role="status"
-            className="flex items-center justify-between gap-3 sheet rounded-[0.625rem] py-1.5 pl-4 pr-1.5"
+            className="flex items-center justify-between gap-3 rounded-xl bg-wash py-1.5 pl-4 pr-1.5"
           >
             <span className="min-w-0 break-words">Done: {completed.title}</span>
             <button
@@ -140,32 +177,54 @@ export default function InboxPage() {
           </section>
         ) : null}
 
-        {inbox.length ? (
-          <Section title="New">
-            {rows(inbox, (task) => (
-              <>
-                {move(task, "active", "I'll do this")}
-                {move(task, "someday", "Someday")}
-              </>
-            ))}
-          </Section>
-        ) : null}
+        <div className="grid items-start gap-x-14 lg:grid-cols-[minmax(0,1fr)_26rem]">
+          <div className="space-y-12">
+            {inbox.length ? (
+              <section>
+                <h2 className={`${sectionTitle} mb-2`}>New</h2>
+                {rows(inbox)}
+              </section>
+            ) : null}
 
-        {active.length ? (
-          <Section title="Ready" hint={<Hint k="activate" />}>
-            {rows(active, () => null)}
-          </Section>
-        ) : null}
+            {active.length ? (
+              <section>
+                <h2 className={`${sectionTitle} mb-2`}>
+                  Ready
+                  <Hint k="activate" />
+                </h2>
+                {rows(active)}
+              </section>
+            ) : null}
 
-        {someday.length ? (
-          <details className="border-t border-rule pt-8 lg:pl-70">
-            <summary className={sectionTitle}>Someday</summary>
-            <p className="mb-6 mt-2 text-muted">
-              Parked here so you don&apos;t have to hold on to it.
-            </p>
-            {rows(someday, (task) => move(task, "inbox", "Bring back"))}
-          </details>
-        ) : null}
+            {someday.length ? (
+              <details>
+                <summary className={sectionTitle}>Someday</summary>
+                <p className="mb-2 mt-1 text-muted">
+                  Parked here so you don&apos;t have to hold on to it.
+                </p>
+                {rows(someday)}
+              </details>
+            ) : null}
+          </div>
+
+          {shown ? (
+            <section
+              aria-label="Chosen task"
+              className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[1.25rem] bg-wash p-6"
+            >
+              <h2 className="display text-3xl leading-tight">{shown.title}</h2>
+              <div className="mb-6 mt-4 flex flex-wrap gap-2 empty:hidden">
+                {actions(shown)}
+              </div>
+              <TaskEditor
+                key={shown.id}
+                task={shown}
+                onSave={save}
+                onDelete={remove}
+              />
+            </section>
+          ) : null}
+        </div>
       </Below>
     </>
   );
@@ -174,6 +233,7 @@ export default function InboxPage() {
 function TaskRow({
   task,
   open,
+  chosen,
   children,
   onToggle,
   onComplete,
@@ -182,6 +242,8 @@ function TaskRow({
 }: {
   task: Task;
   open: boolean;
+  /** Shown beside the list, on a wide screen. */
+  chosen: boolean;
   children: React.ReactNode;
   onToggle: () => void;
   onComplete: () => void;
@@ -189,7 +251,9 @@ function TaskRow({
   onDelete: (id: string) => void;
 }) {
   return (
-    <li className="py-2.5">
+    <li
+      className={`-mx-3 rounded-xl px-3 py-1.5 ${chosen ? "bg-wash-strong" : ""}`}
+    >
       <div className="flex flex-wrap items-center gap-x-1">
         <button
           type="button"
@@ -204,19 +268,19 @@ function TaskRow({
         <button
           type="button"
           onClick={onToggle}
-          aria-expanded={open}
+          aria-expanded={chosen || open}
           aria-label={`${open ? "Close" : "Edit"} ${task.title}`}
-          className="flex min-h-11 min-w-48 flex-1 items-center gap-2 rounded-[0.625rem] py-1.5 text-left"
+          className="flex min-h-11 min-w-48 flex-1 items-center gap-2 rounded-xl py-1.5 text-left"
         >
           <span className="min-w-0 flex-1">
-            <span className="block break-words text-xl font-medium leading-snug">
+            <span className="block break-words text-lg font-medium leading-snug">
               {task.title}
             </span>
             <TaskMeta task={task} />
           </span>
           <Icon
             name="chevron"
-            className={`h-5 w-5 shrink-0 text-muted ${open ? "rotate-180" : ""}`}
+            className={`h-5 w-5 shrink-0 text-muted lg:-rotate-90 ${open ? "rotate-180" : ""}`}
           />
         </button>
         <span className="flex max-sm:w-full max-sm:pl-8.5">{children}</span>

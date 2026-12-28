@@ -92,7 +92,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         {!online ? (
           <p
             role="status"
-            className="bg-card px-4 py-2 text-center text-[0.9375rem] font-medium"
+            className="bg-wash px-4 py-2 text-center text-[0.9375rem] font-medium"
           >
             You are offline. You can still capture.
           </p>
@@ -143,7 +143,7 @@ function RunningBar() {
     <div className={`${wrap} pb-3`}>
       <button
         onClick={() => setMinimised(null)}
-        className="flex min-h-12 w-full items-center gap-2 rounded-[0.625rem] bg-ink px-4 py-2 text-left font-semibold text-ink-fg"
+        className="flex min-h-12 w-full items-center gap-2 rounded-xl bg-ink px-4 py-2 text-left font-semibold text-ink-fg"
       >
         <Icon name="clock" className="h-5 w-5" />
         <span className="flex-1">

@@ -1,11 +1,11 @@
-import { Below, Sheet, Skeleton } from "@/components/ui";
+import { Below, Stage, Skeleton } from "@/components/ui";
 
 export default function Loading() {
   return (
     <div aria-busy="true">
-      <Sheet>
+      <Stage>
         <div className="h-28" />
-      </Sheet>
+      </Stage>
       <Below>
         <Skeleton className="h-44 w-full" />
       </Below>

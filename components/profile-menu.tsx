@@ -36,7 +36,7 @@ export function ProfileMenu() {
       {open ? (
         <div
           id="profile-menu"
-          className="absolute right-0 top-14 z-20 w-72 max-w-[calc(100vw-2.5rem)] rounded-[0.625rem] border border-field bg-card p-4"
+          className="absolute right-0 top-14 z-20 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl bg-card p-5 shadow-[0_1.25rem_3rem_-1rem_rgb(8_16_40/0.45)] ring-1 ring-rule"
         >
           <p className="break-words text-xl font-medium">
             {session?.user.name}

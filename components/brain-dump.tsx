@@ -179,7 +179,7 @@ export function BrainDump({
           }}
           rows={6}
           placeholder="Empty your head, one thought per line. Order doesn't matter."
-          className={`${input} lined mt-3 resize-y`}
+          className={`${input} mt-3 resize-y`}
         />
       )}
 

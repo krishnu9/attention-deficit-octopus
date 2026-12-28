@@ -63,6 +63,7 @@ export type Summary = {
   actualMin: number;
   sprints: number;
   sprintMinutes: number;
+  days: { date: string; minutes: number }[];
   helped: { date: string; text: string }[];
 };
 

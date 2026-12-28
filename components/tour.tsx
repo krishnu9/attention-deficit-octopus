@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { DailyPlan, Task } from "@/lib/client";
-import { clock, countdown } from "@/lib/countdown";
 import { TOUR_DONE, TOUR_STEPS, tourAt } from "@/lib/tour";
 import { FirstStep } from "@/components/first-step";
 import { FullScreen } from "@/components/full-screen";
+import { InkDemo } from "@/components/ink-demo";
 import { Octopus } from "@/components/octopus";
 import { EnergyChoices } from "@/components/start-day";
 import {
@@ -18,10 +18,8 @@ import {
   input,
 } from "@/components/ui";
 import { useBusy } from "@/components/use-busy";
-import { useNow } from "@/components/use-sprint";
 
 const EXAMPLE = "Tidy the kitchen";
-const DEMO_SECONDS = 10;
 
 const heading = `${bigTitle} outline-none`;
 
@@ -302,55 +300,5 @@ function Moves({
         Back
       </button>
     </div>
-  );
-}
-
-/** Ten seconds of the real countdown. Nothing is recorded. */
-function InkDemo() {
-  const [startedAt, setStartedAt] = useState<string | null>(null);
-  const now = useNow(startedAt !== null);
-  const state =
-    startedAt && now !== null
-      ? countdown({ startedAt, plannedMin: DEMO_SECONDS / 60 }, now)
-      : null;
-  const finished = state?.finished ?? false;
-
-  const words = (
-    <div className="flex h-full flex-col justify-between p-6">
-      <p className="display text-2xl">
-        {finished ? "Time's up. Stop, or carry on." : "Just ten seconds"}
-      </p>
-      <p className="display text-7xl leading-none tabular-nums">
-        {clock(state?.remaining ?? DEMO_SECONDS * 1000)}
-      </p>
-    </div>
-  );
-
-  return (
-    <>
-      <div className="relative mt-6 h-56 overflow-hidden rounded-[0.625rem] border border-fg">
-        <div className="absolute inset-0">{words}</div>
-        {finished ? null : (
-          <div
-            aria-hidden="true"
-            className="ink-layer absolute inset-0 bg-ink text-ink-fg"
-            style={
-              {
-                "--drained": (1 - (state?.fraction ?? 1)).toFixed(4),
-              } as React.CSSProperties
-            }
-          >
-            {words}
-          </div>
-        )}
-      </div>
-      <button
-        className={`${btnGhost} mt-3 self-start`}
-        disabled={startedAt !== null && !finished}
-        onClick={() => setStartedAt(new Date().toISOString())}
-      >
-        {finished ? "Again" : "Try ten seconds"}
-      </button>
-    </>
   );
 }

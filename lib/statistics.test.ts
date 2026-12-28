@@ -114,3 +114,32 @@ test("an opened but empty day is not tracked", () => {
     { date: "2026-11-11", text: "Music" },
   ]);
 });
+
+test("focus minutes land on the day the sprint started, in the person's zone", () => {
+  const session = (from: string, to: string, kind: "focus" | "break") => ({
+    startedAt: new Date(from),
+    endedAt: new Date(to),
+    kind,
+  });
+  const sessions = [
+    // 23:50 on Monday in Kolkata, and over midnight.
+    session("2026-11-09T18:20:00Z", "2026-11-09T18:40:00Z", "focus"),
+    // 00:30 on Tuesday in Kolkata, still Monday in UTC.
+    session("2026-11-09T19:00:00Z", "2026-11-09T19:15:00Z", "focus"),
+    session("2026-11-09T19:15:00Z", "2026-11-09T19:20:00Z", "break"),
+  ];
+  const { days, sprintMinutes } = summarizeWeek(
+    "2026-11-09",
+    [],
+    [],
+    sessions,
+    [],
+    "Asia/Kolkata",
+  );
+  assert.deepEqual(
+    days.map((day) => day.minutes),
+    [20, 15, 0, 0, 0, 0, 0],
+  );
+  assert.equal(days[6].date, "2026-11-15");
+  assert.equal(sprintMinutes, 35);
+});

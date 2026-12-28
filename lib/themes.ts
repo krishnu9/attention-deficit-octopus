@@ -1,6 +1,6 @@
 /**
  * The palettes a person can choose from. `app/globals.css` holds the colours.
- * `bar` repeats them as hex, [light, dark] for each paper, because phones paint
+ * `bar` repeats them as hex, [light, dark] for each ground, because phones paint
  * the bar above the page themselves. A test keeps the two the same.
  */
 export const themes = {

@@ -46,17 +46,17 @@ export function ConsentForm({
       </p>
 
       <ul className="mt-6 space-y-2">
-        <li className="rounded-[0.625rem] bg-card px-4 py-3">
+        <li className="rounded-xl bg-card px-4 py-3">
           See your tasks, daily plans, projects, and weekly reviews
         </li>
         {asksToWrite ? (
           <li>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[0.625rem] bg-card px-4 py-3">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl bg-card px-4 py-3">
               <input
                 type="checkbox"
                 checked={canWrite}
                 onChange={(event) => setCanWrite(event.target.checked)}
-                className="h-5 w-5 shrink-0 accent-primary"
+                className="h-5 w-5 shrink-0 accent-fg"
               />
               Add and change them, and run the focus timer
             </label>

@@ -5,7 +5,8 @@ import { useState } from "react";
 import type { DayContext, DailyPlan, Task } from "@/lib/client";
 import { scoreTasks } from "@/lib/statistics";
 import { Hint } from "@/components/hint";
-import { Octopus } from "@/components/octopus";
+import { Icon } from "@/components/icons";
+import { Afloat, Octopus } from "@/components/octopus";
 import {
   BusyButton,
   bigTitle,
@@ -70,56 +71,59 @@ export function CarryOver({
 }
 
 const energies = [
-  {
-    value: "low",
-    name: "Low",
-    detail: "Running on fumes",
-    mood: "sleepy",
-    paper: "bg-low",
-  },
-  {
-    value: "med",
-    name: "Medium",
-    detail: "Steady enough",
-    mood: "awake",
-    paper: "bg-med",
-  },
-  {
-    value: "high",
-    name: "High",
-    detail: "Raring to go",
-    mood: "happy",
-    paper: "bg-high",
-  },
+  { value: "low", name: "Low", detail: "Running on fumes", ground: "bg-low" },
+  { value: "med", name: "Medium", detail: "Steady enough", ground: "bg-med" },
+  { value: "high", name: "High", detail: "Raring to go", ground: "bg-high" },
 ] as const;
+
+/** The more energy, the further Inky is out. */
+const rising = {
+  low: (
+    <Afloat mood="sleepy" className="w-40 translate-y-[24%] sm:w-52 lg:w-64" />
+  ),
+  med: <Afloat className="w-40 sm:w-52 lg:w-64" />,
+  high: (
+    <Octopus
+      mood="happy"
+      className="h-28 w-28 sm:h-48 sm:w-48 lg:h-64 lg:w-64"
+    />
+  ),
+};
 
 export function EnergyChoices({
   chosen,
   disabled,
   onPick,
+  className = "mt-8 rounded-[1.25rem]",
 }: {
   /** Set only where the choice stays on screen after it is made. */
   chosen?: DailyPlan["energy"];
   disabled?: boolean;
   onPick: (energy: NonNullable<DailyPlan["energy"]>) => void;
+  className?: string;
 }) {
   return (
-    <div className="mt-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
-      {energies.map(({ value, name, detail, mood, paper }) => (
+    <div className={`grid overflow-hidden sm:grid-cols-3 ${className}`}>
+      {energies.map(({ value, name, detail, ground }) => (
         <button
           key={value}
           disabled={disabled}
           aria-pressed={chosen === undefined ? undefined : chosen === value}
           onClick={() => onPick(value)}
-          // Each one is cut from the paper that the day will turn into.
-          className={`key flex items-center gap-4 rounded-[0.625rem] border border-fg/25 p-4 text-left [--key-edge:var(--primary-edge)] hover:border-fg aria-pressed:border-fg aria-pressed:ring-2 aria-pressed:ring-fg disabled:opacity-55 sm:flex-col sm:items-start sm:justify-between sm:gap-8 sm:p-6 ${paper}`}
+          // Each one is the colour that the day will turn into.
+          className={`group relative flex min-h-32 overflow-hidden px-5 py-4 text-left focus-visible:-outline-offset-4 disabled:opacity-55 sm:min-h-72 sm:px-6 sm:py-5 ${ground}`}
         >
-          <Octopus mood={mood} className="h-16 w-16 shrink-0 sm:h-24 sm:w-24" />
           <span>
-            <span className="display block text-2xl leading-tight sm:text-3xl">
+            <span className="display flex items-center gap-2 text-3xl leading-tight underline-offset-4 group-hover:underline sm:text-4xl">
               {name}
+              {chosen === value ? (
+                <Icon name="check" className="h-6 w-6" />
+              ) : null}
             </span>
             <span className="block text-lg">{detail}</span>
+          </span>
+          <span className="absolute bottom-0 right-4 transition-transform duration-300 ease-out group-hover:-translate-y-2 motion-reduce:transition-none sm:left-1/2 sm:right-auto sm:-translate-x-1/2">
+            {rising[value]}
           </span>
         </button>
       ))}
@@ -140,7 +144,7 @@ export function EnergyQuestion({
   onSkip: () => void;
 }) {
   return (
-    <section>
+    <section className="flex flex-1 flex-col">
       <h2 className={bigTitle}>How much energy do you have?</h2>
       <p className="mt-4 text-xl">
         {chosen ? (
@@ -153,8 +157,15 @@ export function EnergyQuestion({
         )}
         <Hint k="energy" />
       </p>
-      <EnergyChoices disabled={Boolean(busy)} onPick={onPick} />
-      <button className={`${btnQuiet} -ml-2.5 mt-5`} onClick={onSkip}>
+      <EnergyChoices
+        disabled={Boolean(busy)}
+        onPick={onPick}
+        className="mt-8 flex-1 rounded-[1.25rem]"
+      />
+      <button
+        className={`${btnQuiet} -ml-2.5 mt-3 self-start`}
+        onClick={onSkip}
+      >
         Skip
       </button>
     </section>
