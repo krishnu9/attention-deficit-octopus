@@ -464,7 +464,14 @@ export async function weekSummary(userId: string, weekStart?: string) {
         )
     : [];
 
-  return summarizeWeek(startDate, plans, done, sessions, doneHighlights);
+  return summarizeWeek(
+    startDate,
+    plans,
+    done,
+    sessions,
+    doneHighlights,
+    timeZone,
+  );
 }
 
 export async function getReview(userId: string, weekStart: string) {

@@ -1,6 +1,8 @@
-import { Octopus, type Mood } from "@/components/octopus";
+import type { Mood } from "@/components/octopus";
+import { Pool } from "@/components/well";
+import { wrap } from "@/components/ui";
 
-/** The pages outside the app: one sheet of paper, and Inky climbing in from the side. */
+/** The pages outside the app: what to do, above a pool of ink with Inky in it. */
 export function SignedOut({
   mood,
   children,
@@ -9,14 +11,13 @@ export function SignedOut({
   children: React.ReactNode;
 }) {
   return (
-    <main className="sheet relative flex min-h-dvh overflow-clip">
-      <Octopus
-        mood={mood}
-        className="pointer-events-none absolute -right-20 -top-10 h-72 w-72 rotate-12 sm:-right-28 sm:h-96 sm:w-96 lg:-right-32 lg:-bottom-24 lg:top-auto lg:h-[52rem] lg:w-[52rem] lg:-rotate-6"
-      />
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col justify-end px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-60 sm:justify-center sm:px-8 sm:py-10">
-        <div className="w-full max-w-sm">{children}</div>
+    <main className="flex min-h-dvh flex-col overflow-x-clip">
+      <div
+        className={`${wrap} flex flex-1 flex-col justify-center pb-32 pt-[max(2.5rem,env(safe-area-inset-top))] sm:pb-14`}
+      >
+        <div className="relative z-10 w-full max-w-sm">{children}</div>
       </div>
+      <Pool mood={mood} className="h-20 sm:h-48" />
     </main>
   );
 }

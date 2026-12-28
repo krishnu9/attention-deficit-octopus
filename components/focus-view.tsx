@@ -9,7 +9,7 @@ import { sprintMinutes } from "@/lib/sprints";
 import { CaptureForm } from "@/components/capture-form";
 import { FullScreen } from "@/components/full-screen";
 import { Icon } from "@/components/icons";
-import { Octopus } from "@/components/octopus";
+import { Afloat, Octopus } from "@/components/octopus";
 import { SavedInput, toMinutes } from "@/components/saved-input";
 import {
   BusyButton,
@@ -33,6 +33,7 @@ import {
   useSprint,
 } from "@/components/use-sprint";
 import { useStored } from "@/components/use-stored";
+import { level } from "@/components/well";
 
 const BREAK_MIN = 5;
 const MORE_MIN = 5;
@@ -160,24 +161,27 @@ function Running({
       onClose={() => setMinimised(sprint.id)}
     >
       <div className="flex min-h-full flex-col lg:flex-row">
-        <div className="relative min-h-[46dvh] flex-1 overflow-hidden">
+        <div
+          className="tank tank-draining relative min-h-[46dvh] flex-1 overflow-hidden"
+          style={level(state?.fraction ?? 0)}
+        >
           <div className="absolute inset-0 text-fg">{words}</div>
           {state?.remaining != null && !finished ? (
-            <div
-              aria-hidden="true"
-              className="ink-layer pointer-events-none absolute inset-0 bg-ink text-ink-fg"
-              style={
-                {
-                  "--drained": (1 - state.fraction).toFixed(4),
-                } as React.CSSProperties
-              }
-            >
-              {words}
-            </div>
+            <>
+              <div className="floating pointer-events-none right-3 w-24 sm:right-[8%] sm:w-48 lg:w-72">
+                <Afloat
+                  mood={resting ? "sleepy" : "awake"}
+                  className="w-full"
+                />
+              </div>
+              <div aria-hidden="true" className="ink-layer pointer-events-none">
+                {words}
+              </div>
+            </>
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-5 bg-paper px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-8 lg:w-[26rem] lg:justify-between lg:py-8">
+        <div className="flex flex-col gap-5 bg-wash px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5 sm:px-8 lg:w-[26rem] lg:justify-between lg:py-8">
           <div className="order-last flex items-center justify-between lg:order-first">
             <button
               className={btnQuiet}
@@ -310,7 +314,7 @@ function TankWords({
   return (
     <div className="flex h-full flex-col justify-between gap-6 px-5 pb-7 pt-[calc(1.75rem+env(safe-area-inset-top))] sm:p-10 lg:p-14">
       <div className="max-w-3xl">
-        <p className="line-clamp-4 display text-4xl leading-[1.05] sm:text-6xl">
+        <p className="line-clamp-4 display pr-[22%] text-4xl leading-[1.02] sm:pr-0 sm:text-6xl">
           {heading}
         </p>
         {detail ? <p className="mt-3 line-clamp-2 text-lg">{detail}</p> : null}
@@ -318,7 +322,7 @@ function TankWords({
       <div>
         <p
           role="timer"
-          className="display text-[6.5rem] leading-none tabular-nums sm:text-[11rem]"
+          className="display text-[5.5rem] leading-none tracking-normal! tabular-nums sm:text-[12rem]"
         >
           {clockText}
         </p>

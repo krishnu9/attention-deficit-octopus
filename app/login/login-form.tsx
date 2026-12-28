@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { PROMISE, TAGLINE } from "@/lib/brand";
+import { Octopus } from "@/components/octopus";
 import { SignedOut } from "@/components/signed-out";
 import {
   BusyButton,
@@ -76,9 +77,14 @@ export function LoginForm({ google }: { google: boolean }) {
 
   return (
     <SignedOut>
-      <h1 className="display text-7xl leading-none sm:text-8xl">Inky</h1>
-      <p className="display mt-4 text-3xl leading-tight">{TAGLINE}</p>
-      <p className="mt-2 text-xl">{PROMISE}</p>
+      <p className="flex items-center gap-2">
+        <Octopus className="h-11 w-11" />
+        <span className="display text-[1.75rem] leading-none">Inky</span>
+      </p>
+      <h1 className="display mt-7 text-5xl leading-none sm:text-6xl">
+        {TAGLINE}
+      </h1>
+      <p className="mt-3 text-lg text-muted">{PROMISE}</p>
       {google ? (
         <>
           <BusyButton

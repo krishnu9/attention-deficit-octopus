@@ -122,7 +122,7 @@ export function AgentKeys() {
       {newKey ? (
         <div className="mt-3">
           <p className="text-sm text-muted">Your new key:</p>
-          <code className="mt-1 block break-all rounded-[0.625rem] border border-field bg-card p-3 font-mono text-sm">
+          <code className="mt-1 block break-all rounded-xl border border-field bg-card p-3 font-mono text-sm">
             {newKey}
           </code>
         </div>

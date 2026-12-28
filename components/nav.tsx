@@ -23,7 +23,7 @@ export function WaitingDot() {
   const { waiting } = usePeople();
   if (!waiting) return null;
   return (
-    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-primary">
+    <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-fg">
       <span className="sr-only">Someone is waiting for approval</span>
     </span>
   );
@@ -56,9 +56,9 @@ export function useSignOut() {
 
 export function Brand() {
   return (
-    <Link href="/today" className="flex items-center gap-2 rounded-[0.625rem]">
+    <Link href="/today" className="flex items-center gap-2 rounded-xl">
       <Octopus className="h-11 w-11" />
-      <span className="display text-3xl leading-none max-[22rem]:sr-only">
+      <span className="display text-[1.75rem] leading-none max-[22rem]:sr-only">
         Inky
       </span>
     </Link>
@@ -78,8 +78,10 @@ export function TopLinks() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-11 items-center gap-2 rounded-[0.625rem] px-4 font-semibold ${
-                  active ? "bg-card" : "underline-offset-4 hover:underline"
+                className={`flex min-h-11 items-center gap-2 rounded-xl px-3.5 font-semibold ${
+                  active
+                    ? "bg-wash-strong"
+                    : "underline-offset-4 hover:underline"
                 }`}
               >
                 {name}
@@ -99,7 +101,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-sheet pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
     >
       <ul className="mx-auto flex max-w-xl gap-0.5 p-1.5">
         {links.map(([href, name]) => {
@@ -109,8 +111,8 @@ export function TabBar() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`relative flex h-12 items-center justify-center rounded-[0.625rem] text-[0.9375rem] font-semibold focus-visible:-outline-offset-2 max-[22rem]:text-sm ${
-                  active ? "sheet" : ""
+                className={`relative flex h-12 items-center justify-center rounded-xl text-[0.9375rem] font-semibold focus-visible:-outline-offset-2 max-[22rem]:text-sm ${
+                  active ? "bg-wash-strong" : ""
                 }`}
               >
                 {name}

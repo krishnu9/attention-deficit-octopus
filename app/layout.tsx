@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import {
   Atkinson_Hyperlegible_Mono,
   Atkinson_Hyperlegible_Next,
-  Caprasimo,
+  Mona_Sans,
 } from "next/font/google";
 import { ThemeColour } from "@/components/theme";
 import { PROMISE, TAGLINE } from "@/lib/brand";
@@ -15,9 +15,9 @@ const body = Atkinson_Hyperlegible_Next({
   subsets: ["latin"],
 });
 
-// Soft and heavy, like wet ink. It has one weight, see .display in globals.css.
-const title = Caprasimo({
-  weight: "400",
+// Variable in width as well as weight. .display in globals.css sets both.
+const title = Mona_Sans({
+  axes: ["wdth"],
   variable: "--font-title",
   subsets: ["latin"],
 });
@@ -54,7 +54,7 @@ export const viewport: Viewport = {
   ],
 };
 
-/** Sets the palette and today's paper before the first paint, so it does not flash. */
+/** Sets the palette and today's ground before the first paint, so it does not flash. */
 const FIRST_COLOUR = `try{
 const theme=localStorage.getItem("inky.theme");
 if(theme)document.documentElement.dataset.theme=theme;

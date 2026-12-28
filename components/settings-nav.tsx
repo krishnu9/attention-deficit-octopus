@@ -58,7 +58,7 @@ function TopicList({ shown }: { shown: Topic[] }) {
           <li key={href}>
             <Link
               href={href}
-              className="flex min-h-18 items-center gap-3 rounded-[0.625rem] py-3"
+              className="flex min-h-18 items-center gap-3 rounded-xl py-3"
             >
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-lg font-semibold">
@@ -91,9 +91,9 @@ function TopicMargin({ shown, current }: { shown: Topic[]; current: Topic }) {
             <Link
               href={topic.href}
               aria-current={topic === current ? "page" : undefined}
-              className={`flex min-h-11 items-center gap-2 rounded-[0.625rem] px-4 font-semibold ${
+              className={`flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold ${
                 topic === current
-                  ? "sheet"
+                  ? "bg-wash-strong"
                   : "underline-offset-4 hover:underline"
               }`}
             >

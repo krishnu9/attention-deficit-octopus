@@ -1,3 +1,5 @@
+import { addDays, localDateInZone } from "./time";
+
 type Bucket = "must" | "should" | "could";
 type Energy = "low" | "med" | "high";
 
@@ -84,6 +86,7 @@ export function summarizeWeek(
   done: DoneTask[],
   sessions: Session[],
   doneHighlights: { id: string }[],
+  timeZone = "UTC",
 ) {
   const highlightIds = new Set(doneHighlights.map((task) => task.id));
   const highlightPlans = plans.filter((plan) => plan.highlightTaskId);
@@ -106,6 +109,18 @@ export function summarizeWeek(
     actualMin: done.reduce((sum, task) => sum + (task.actualMin ?? 0), 0),
     sprints: focus.length,
     sprintMinutes: focusMinutes(focus),
+    /** Monday to Sunday. A sprint belongs to the day it started on. */
+    days: Array.from({ length: 7 }, (_, i) => {
+      const date = addDays(weekStart, i);
+      return {
+        date,
+        minutes: focusMinutes(
+          focus.filter(
+            (session) => localDateInZone(session.startedAt, timeZone) === date,
+          ),
+        ),
+      };
+    }),
     helped: plans
       .filter((plan) => plan.whatHelped?.trim())
       .map((plan) => ({ date: plan.date, text: plan.whatHelped!.trim() }))

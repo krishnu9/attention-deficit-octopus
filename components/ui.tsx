@@ -6,28 +6,28 @@ export const wrap =
   "mx-auto w-full max-w-6xl pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] sm:px-8";
 
 export const input =
-  "min-h-12 w-full min-w-0 rounded-[0.625rem] border border-field bg-card px-3.5 py-2.5 text-base text-fg placeholder:text-fg/65 focus-visible:outline-offset-0";
+  "min-h-12 w-full min-w-0 rounded-xl border border-field bg-card px-3.5 py-2.5 text-base text-fg placeholder:text-fg/65 focus-visible:outline-offset-0";
 /** Safari ignores padding on its own select, so this draws the arrow instead. */
 export const select = `${input} select-arrow appearance-none pr-10`;
 
 const control =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-[0.625rem] px-4 py-2 text-base font-semibold disabled:opacity-55";
-export const btn = `${control} key key-primary whitespace-nowrap bg-primary px-5 text-primary-fg hover:bg-primary-hover`;
-export const btnGhost = `${control} key bg-card text-fg hover:[--key-edge:var(--fg)]`;
+  "press inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-semibold disabled:opacity-55";
+export const btn = `${control} whitespace-nowrap bg-fg px-5 text-paper hover:bg-fg/88`;
+export const btnGhost = `${control} bg-wash text-fg hover:bg-wash-strong`;
 /** For the choices that should not compete with the main action. */
 export const btnQuiet = `${control} px-2.5! font-medium! underline decoration-1 underline-offset-4 hover:decoration-2 active:opacity-70`;
 /** One option out of a few. Use with aria-pressed. */
-export const choice = `${btnGhost} aria-pressed:bg-primary aria-pressed:text-primary-fg`;
+export const choice = `${btnGhost} aria-pressed:bg-fg aria-pressed:text-paper`;
 
 export const label = "text-[0.9375rem] font-semibold";
 export const pageTitle = "display text-4xl leading-[1.05] sm:text-5xl";
 export const sectionTitle = "display text-2xl leading-tight";
 /** The one sentence that matters most on a screen. */
 export const bigTitle =
-  "display text-4xl leading-[1.05] sm:text-6xl lg:text-7xl";
+  "display text-[2.625rem] leading-none sm:text-7xl lg:text-[5.25rem] lg:leading-[0.96]";
 
-/** The coloured paper at the head of a page. One on each screen. */
-export function Sheet({
+/** The top of a page: what it is about, and the main thing to do there. */
+export function Stage({
   children,
   className = "",
 }: {
@@ -35,20 +35,15 @@ export function Sheet({
   className?: string;
 }) {
   return (
-    <div className="relative z-10 mb-14 sm:mb-16">
-      <div className="sheet">
-        <div className={`${wrap} pb-9 pt-5 sm:pb-12 sm:pt-8 ${className}`}>
-          {children}
-        </div>
-      </div>
-      <div className="torn" />
+    <div className={`${wrap} pb-12 pt-3 sm:pb-16 sm:pt-8 ${className}`}>
+      {children}
     </div>
   );
 }
 
-/** Everything under the sheet. */
+/** Everything under the stage. */
 export function Below({ children }: { children: React.ReactNode }) {
-  return <div className={`${wrap} space-y-14 sm:space-y-16`}>{children}</div>;
+  return <div className={`${wrap} space-y-14 sm:space-y-20`}>{children}</div>;
 }
 
 /** A part of a page: its name in the margin, its contents beside it. */
@@ -92,7 +87,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={`animate-pulse rounded-[0.625rem] bg-rule motion-reduce:animate-none ${className}`}
+      className={`animate-pulse rounded-xl bg-wash motion-reduce:animate-none ${className}`}
     />
   );
 }
@@ -143,19 +138,19 @@ export function ErrorText({ children }: { children: React.ReactNode }) {
   return children ? (
     <p
       role="alert"
-      className="mt-3 w-fit rounded-[0.625rem] bg-card px-3.5 py-2.5 font-medium text-danger"
+      className="mt-3 w-fit rounded-xl bg-card px-3.5 py-2.5 font-medium text-danger"
     >
       {children}
     </p>
   ) : null;
 }
 
-/** What just happened, on a slip of today's paper. */
+/** What just happened. */
 export function Notice({ children }: { children: React.ReactNode }) {
   return (
     <p
       role="status"
-      className="sheet mt-4 max-w-2xl rounded-[0.625rem] px-4 py-3 font-medium empty:hidden"
+      className="mt-4 max-w-2xl rounded-xl bg-wash px-4 py-3 font-medium empty:hidden"
     >
       {children}
     </p>
@@ -183,7 +178,7 @@ export function Part({
   );
 }
 
-/** The sheet with a page's name on it. `children` sit under the name. */
+/** A page's name. `children` sit under it. */
 export function PageHeader({
   title,
   note,
@@ -201,7 +196,7 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <Sheet>
+    <Stage>
       {back ? (
         <Link href={back.href} className={`${btnQuiet} -ml-2.5 mb-2`}>
           <Icon name="back" className="h-5 w-5" />
@@ -214,11 +209,11 @@ export function PageHeader({
             {title}
             {hint}
           </h1>
-          {note ? <p className="mt-2 text-lg">{note}</p> : null}
+          {note ? <p className="mt-2 text-lg text-muted">{note}</p> : null}
         </div>
         {aside}
       </header>
       {children}
-    </Sheet>
+    </Stage>
   );
 }
